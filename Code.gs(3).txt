@@ -1,0 +1,1099 @@
+/**
+ * E-ABSENSI SATKER TNI AL — versi Google Sheets + Google Apps Script
+ * ------------------------------------------------------------------
+ * Database  : Google Sheet tempat skrip ini dipasang (tab Personel, Absensi, Riwayat, dst.)
+ * Tampilan  : file Index.html (dibuka sebagai Aplikasi Web)
+ * Pemasangan: lihat PANDUAN.md — jalankan fungsi setup() satu kali.
+ *
+ * Aturan yang dijaga di server (tidak bisa dilewati dari tampilan):
+ *  - login username + kata sandi (di-hash), sesi 6 jam, kunci 10 menit setelah 5x gagal
+ *  - peran admin / operator / pimpinan; operator dapat dibatasi ke satu departemen
+ *  - satu personel hanya satu catatan absensi per tanggal (dijaga dengan LockService)
+ *  - TIDAK HADIR wajib alasan + keterangan; tanggal yang akan datang ditolak
+ *  - setelah absensi departemen disimpan FINAL, perubahan wajib diberi catatan
+ *  - semua perubahan tercatat di tab Riwayat dan Log
+ *  - kegiatan: maksimal 10 kegiatan per tanggal; peserta diambil dari tab Personel
+ *  - status personel: TD (Tidur Dalam) / TL (Tidur Luar); keduanya tetap diabsen
+ *  - akun: Administrator (username + kata sandi) dan Guest (kode 907 + satu kata dari nama, tanpa kata sandi)
+ *  - guest hanya mengabsen dirinya sendiri, 1x per tanggal; HADIR hanya untuk hari ini; setelah absen hanya melihat
+ *  - kegiatan: tanggal mulai–selesai, warna, selesai lewat tombol atau otomatis setelah tanggal selesai lewat
+ */
+
+const TZ = 'Asia/Jakarta';
+const JUDUL = 'E-ABSENSI';
+const SESI_DETIK = 6 * 60 * 60;
+const ALASAN = ['IZIN', 'SAKIT', 'CUTI', 'DINAS_LUAR', 'DINAS_DALAM', 'DIK', 'BKO', 'DETASER', 'WFH', 'TANPA_KETERANGAN', 'LAINNYA'];
+const PANGKAT = ['Laksamana', 'Laksdya', 'Laksda', 'Laksma', 'Kolonel', 'Letkol', 'Mayor', 'Kapten', 'Lettu', 'Letda', 'Peltu', 'Pelda',
+  'Serma', 'Serka', 'Sertu', 'Serda', 'Kopka', 'Koptu', 'Kopda', 'Klk', 'Kls', 'Kld', 'PNS'];
+const PERAN = ['admin', 'operator', 'pimpinan'];
+const FOLDER_LAPORAN = 'E-ABSENSI Laporan';
+
+/** Kolom setiap tab (baris 1 = judul kolom). Jangan ubah urutan setelah data terisi. */
+const SHEETS = {
+  Pengaturan: ['kunci', 'nilai'],
+  Departemen: ['no', 'nama'],
+  Seksi: ['id', 'departemen', 'nama'],
+  Personel: ['id', 'nrp', 'nama', 'pangkat', 'korps', 'tempat_lahir', 'tanggal_lahir', 'jabatan', 'departemen', 'seksi', 'status', 'diubah', 'panggilan'],
+  Akun: ['id', 'username', 'nama', 'peran', 'departemen', 'aktif', 'salt', 'hash', 'dibuat'],
+  Sesi: ['tanggal', 'departemen', 'status', 'oleh', 'waktu'],
+  Absensi: ['id', 'tanggal', 'departemen', 'personel_id', 'nrp', 'nama', 'pangkat', 'korps', 'status', 'alasan', 'keterangan', 'oleh', 'waktu'],
+  Riwayat: ['waktu', 'tanggal', 'departemen', 'personel_id', 'nama', 'status_lama', 'alasan_lama', 'keterangan_lama',
+    'status_baru', 'alasan_baru', 'keterangan_baru', 'catatan', 'oleh'],
+  Log: ['waktu', 'pengguna', 'peran', 'kategori', 'aksi', 'rincian'],
+  Kegiatan: ['id', 'tanggal', 'nama', 'jam_mulai', 'jam_selesai', 'tempat', 'keterangan', 'oleh', 'waktu', 'diubah',
+    'tanggal_selesai', 'warna', 'status', 'selesai_oleh', 'selesai_waktu'],
+  PesertaKegiatan: ['kegiatan_id', 'personel_id', 'nrp', 'nama', 'pangkat', 'korps', 'jabatan', 'departemen', 'oleh', 'waktu'],
+};
+/** Tab yang dibuat otomatis bila belum ada (fitur tambahan setelah setup pertama). */
+const TAB_OTOMATIS = ['Kegiatan', 'PesertaKegiatan'];
+const KEG_MAX = 10;
+const KEG_WARNA = ['#1d4ed8', '#0d9488', '#16a34a', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#475569'];
+const KODE_AWAL = '907';
+const RENTANG_MAKS = 186;   // hari per pengisian rentang (± 6 bulan)
+const STATUS_P = { TD: 'Tidur Dalam', TL: 'Tidur Luar' };
+function statusP_(v) { return String(v || '').trim().toUpperCase() === 'TL' ? 'TL' : 'TD'; }
+
+// =====================================================================
+// APLIKASI WEB
+// =====================================================================
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle(JUDUL)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
+}
+/**
+ * Jalur data untuk halaman yang dipasang di luar Google (mis. GitHub Pages).
+ * Halaman mengirim POST {fn, args} sebagai teks; balasan JSON {ok, result} / {ok:false, error}.
+ * Hanya fungsi di daftar ini yang dapat dipanggil — setup & resetSandiAdmin tidak termasuk.
+ */
+function doPost(e) {
+  const API = {
+    login: login, loginTamu: loginTamu, absenMandiri: absenMandiri, setStatusRentang: setStatusRentang, selesaikanKegiatan: selesaikanKegiatan,
+    logout: logout, muatAwal: muatAwal, muatLog: muatLog, catatAktivitas: catatAktivitas,
+    muatAbsensi: muatAbsensi, setStatus: setStatus, setStatusMassal: setStatusMassal, tandaiSemuaHadir: tandaiSemuaHadir,
+    simpanFinal: simpanFinal, riwayatPersonel: riwayatPersonel, muatRiwayat: muatRiwayat,
+    simpanPersonel: simpanPersonel, hapusPersonel: hapusPersonel, ubahStatusPersonel: ubahStatusPersonel, imporPersonel: imporPersonel,
+    simpanDepartemen: simpanDepartemen, tambahSeksi: tambahSeksi, ubahSeksi: ubahSeksi, hapusSeksi: hapusSeksi,
+    simpanAkun: simpanAkun, simpanPengaturan: simpanPengaturan, simpanKeDrive: simpanKeDrive,
+    muatKegiatan: muatKegiatan, simpanKegiatan: simpanKegiatan, hapusKegiatan: hapusKegiatan,
+    tambahPesertaKegiatan: tambahPesertaKegiatan, hapusPesertaKegiatan: hapusPesertaKegiatan,
+  };
+  let out;
+  try {
+    const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const fn = Object.prototype.hasOwnProperty.call(API, req.fn) ? API[req.fn] : null;
+    if (!fn) throw new Error('Fungsi tidak dikenal.');
+    const hasil = fn.apply(null, Array.isArray(req.args) ? req.args : []);
+    out = { ok: true, result: hasil === undefined ? null : hasil };
+  } catch (err) {
+    out = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+/** Fungsi pemeliharaan hanya boleh dijalankan pemilik dari editor, bukan dari halaman aplikasi. */
+function hanyaEditor_() {
+  let aktif = '', efektif = '';
+  try { aktif = Session.getActiveUser().getEmail(); efektif = Session.getEffectiveUser().getEmail(); } catch (e) { }
+  if (!aktif || aktif !== efektif) throw new Error('Fungsi ini hanya dapat dijalankan pemilik dari editor Apps Script.');
+}
+
+// =====================================================================
+// UTILITAS SHEET
+// =====================================================================
+function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function sh_(name) {
+  const s = ss_().getSheetByName(name);
+  if (s) return s;
+  if (TAB_OTOMATIS.indexOf(name) >= 0) return buatTab_(ss_(), name);
+  throw new Error('Tab "' + name + '" belum ada. Jalankan fungsi setup() dari editor Apps Script.');
+}
+function buatTab_(ss, name) {
+  const s = ss.getSheetByName(name) || ss.insertSheet(name), cols = SHEETS[name];
+  if (s.getLastRow() === 0) {
+    s.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold').setBackground('#0f2f5c').setFontColor('#ffffff');
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+/** nilai sel → teks (tanggal dari Sheets diubah ke yyyy-MM-dd, tanda ' di depan dibuang) */
+function norm_(v) {
+  if (v instanceof Date) return v.getFullYear() < 1901 ? Utilities.formatDate(v, TZ, 'HH:mm') : Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  if (v === null || v === undefined) return '';
+  return String(v).replace(/^'/, '');
+}
+/** teks → nilai sel; diawali ' agar Sheets tidak mengubah NRP/tanggal menjadi angka */
+function cell_(v) {
+  const s = v === null || v === undefined ? '' : String(v);
+  return s !== '' && /^[0-9+\-=.]/.test(s) ? "'" + s : s;
+}
+function read_(name) {
+  const s = sh_(name), cols = SHEETS[name], n = s.getLastRow() - 1;
+  if (n < 1) return [];
+  return s.getRange(2, 1, n, cols.length).getValues().map(function (r, i) {
+    const o = { _row: i + 2 };
+    cols.forEach(function (c, j) { o[c] = norm_(r[j]); });
+    return o;
+  }).filter(function (o) { return cols.some(function (c) { return o[c] !== ''; }); });
+}
+function toRow_(name, o) { return SHEETS[name].map(function (c) { return cell_(o[c]); }); }
+function ensureRows_(s, lastRow) { const max = s.getMaxRows(); if (lastRow > max) s.insertRowsAfter(max, lastRow - max + 50); }
+function append_(name, objs) {
+  if (!objs || !objs.length) return;
+  const s = sh_(name), start = s.getLastRow() + 1;
+  ensureRows_(s, start + objs.length - 1);
+  s.getRange(start, 1, objs.length, SHEETS[name].length).setValues(objs.map(function (o) { return toRow_(name, o); }));
+}
+function update_(name, o) { sh_(name).getRange(o._row, 1, 1, SHEETS[name].length).setValues([toRow_(name, o)]); }
+function writeAll_(name, objs) {
+  const s = sh_(name), n = SHEETS[name].length, last = s.getLastRow();
+  if (last > 1) s.getRange(2, 1, last - 1, n).clearContent();
+  if (objs.length) { ensureRows_(s, objs.length + 1); s.getRange(2, 1, objs.length, n).setValues(objs.map(function (o) { return toRow_(name, o); })); }
+}
+function deleteRow_(name, row) {
+  const s = sh_(name);
+  if (s.getMaxRows() - s.getFrozenRows() <= 1) s.getRange(row, 1, 1, SHEETS[name].length).clearContent();
+  else s.deleteRow(row);
+}
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) throw new Error('Server sedang sibuk. Coba lagi beberapa detik lagi.');
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+function now_() { return new Date().toISOString(); }
+function today_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
+function uuid_() { return Utilities.getUuid(); }
+function isISO_(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+function dc_(no) { return no ? 'd' + no : null; }                       // '1' → 'd1'
+function dn_(id) { return id ? Number(String(id).replace(/^d/, '')) : 0; } // 'd1' → 1
+function teks_(v, maks) { return String(v === null || v === undefined ? '' : v).trim().slice(0, maks || 200); }
+
+// =====================================================================
+// BENTUK DATA UNTUK TAMPILAN
+// =====================================================================
+function depts_() {
+  return read_('Departemen').sort(function (a, b) { return Number(a.no) - Number(b.no); })
+    .map(function (d) { return { id: dc_(d.no), nama: d.nama, urutan: Number(d.no) }; });
+}
+/** mode: 'tamu' → NRP & tempat/tanggal lahir disembunyikan; objek indeks → sertakan kode absen yang sah (admin) */
+function pClient_(p, secs, mode) {
+  const sec = secs.filter(function (s) { return s.departemen === p.departemen && s.nama === p.seksi; })[0], tamu = mode === 'tamu';
+  const o = { id: p.id, nrp: tamu ? '' : p.nrp, nama: p.nama, pangkat: p.pangkat, korps: p.korps, tempatLahir: tamu ? '' : p.tempat_lahir, tglLahir: tamu ? '' : p.tanggal_lahir,
+    jabatan: p.jabatan, deptId: dc_(p.departemen), sectionId: sec ? sec.id : null, status: statusP_(p.status), panggilan: p.panggilan || '' };
+  if (mode && !tamu) o.kode = kodeSah_(p, mode);
+  return o;
+}
+function aClientTamu_(a) { const o = aClient_(a); o.nrp = ''; return o; }
+function aClient_(a) {
+  return { id: a.id, tgl: a.tanggal, pid: a.personel_id, deptId: dc_(a.departemen), nrp: a.nrp, nama: a.nama, pangkat: a.pangkat, korps: a.korps,
+    status: a.status, alasan: a.alasan || null, ket: a.keterangan, by: a.oleh, at: a.waktu };
+}
+function sClient_(s) { return s ? { tgl: s.tanggal, deptId: dc_(s.departemen), status: s.status === 'FINAL' ? 'final' : 'draft', by: s.oleh, at: s.waktu } : null; }
+function uClient_(u) { return { id: u.id, username: u.username, nama: u.nama, role: u.peran, deptId: dc_(u.departemen), aktif: u.aktif === 'ya' }; }
+function settings_() {
+  const rows = read_('Pengaturan');
+  const g = function (k) { const r = rows.filter(function (x) { return x.kunci === k; })[0]; return r ? r.nilai : ''; };
+  const j = function (k) { try { return JSON.parse(g(k) || '{}'); } catch (e) { return {}; } };
+  const kosong = { aktif: false, label: '', jabatan: '', nama: '', pangkatNrp: '' };
+  return { namaSatker: g('nama_satker') || 'SATKER TNI AL', kota: g('kota'),
+    ttdKiri: Object.assign({}, kosong, j('ttd_kiri')), ttdKanan: Object.assign({}, kosong, j('ttd_kanan')) };
+}
+
+// =====================================================================
+// LOGIN & SESI
+// =====================================================================
+function pepper_() {
+  const p = PropertiesService.getScriptProperties();
+  let v = p.getProperty('PEPPER');
+  if (!v) { v = uuid_() + uuid_(); p.setProperty('PEPPER', v); }
+  return v;
+}
+function hash_(pw, salt) {
+  const key = salt + pepper_();
+  let h = String(pw);
+  for (let i = 0; i < 300; i++) h = Utilities.base64Encode(Utilities.computeHmacSha256Signature(h, key));
+  return h;
+}
+function cekSandi_(pw) {
+  if (typeof pw !== 'string' || pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) {
+    throw new Error('Kata sandi minimal 8 karakter dan memuat huruf serta angka.');
+  }
+}
+/** Tambahkan judul kolom baru (mis. panggilan, tanggal_selesai) pada Sheet yang dipasang sebelum kolom itu ada. */
+function migrasiKolom_(paksa) {
+  const c = CacheService.getScriptCache();
+  if (!paksa && c.get('migrasi_kolom_v3')) return;
+  ['Personel', 'Kegiatan'].forEach(function (n) {
+    const s = sh_(n), cols = SHEETS[n], head = s.getRange(1, 1, 1, cols.length).getValues()[0];
+    if (cols.some(function (col, i) { return String(head[i] || '') !== col; })) {
+      s.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold').setBackground('#0f2f5c').setFontColor('#ffffff');
+    }
+  });
+  c.put('migrasi_kolom_v3', '1', 21600);
+}
+/** Sheet yang dipasang sebelum status TL/TD: ubah status lama (Aktif/Nonaktif) menjadi TD, sekali saja. */
+function migrasiStatus_() {
+  const perlu = function (rows) { return rows.filter(function (p) { return p.status !== 'TL' && p.status !== 'TD'; }); };
+  if (!perlu(read_('Personel')).length) return;
+  withLock_(function () {
+    const all = read_('Personel'), ubah = perlu(all);
+    if (!ubah.length) return;
+    ubah.forEach(function (p) { p.status = 'TD'; });
+    writeAll_('Personel', all);
+    log_(null, 'data', 'Ubah status personel ke TD/TL', ubah.length + ' personel diberi status TD (Tidur Dalam)');
+  });
+}
+// ---------- kode absen guest: 907 + satu kata dari nama (atau nama panggilan) ----------
+function kataNama_(nama) {
+  return String(nama || '').split(',')[0].split(/\s+/).map(function (w) { return w.replace(/[^A-Za-z]/g, '').toLowerCase(); })
+    .filter(function (w) { return w.length >= 2; });
+}
+function kataPersonel_(p) {
+  const ws = kataNama_(p.nama), pg = String(p.panggilan || '').replace(/[^A-Za-z]/g, '').toLowerCase();
+  if (pg.length >= 2 && ws.indexOf(pg) < 0) ws.push(pg);
+  return ws;
+}
+/** kata → daftar id personel yang memilikinya; kode sah hanya bila tepat satu orang */
+function indeksKode_(pers) {
+  const m = {};
+  pers.forEach(function (p) { kataPersonel_(p).forEach(function (w) { (m[w] = m[w] || []); if (m[w].indexOf(p.id) < 0) m[w].push(p.id); }); });
+  return m;
+}
+function kodeSah_(p, idx) { return kataPersonel_(p).filter(function (w) { return (idx[w] || []).length === 1; }).map(function (w) { return KODE_AWAL + w; }); }
+function tamuMe_(p) {
+  return { id: 'g:' + p.id, username: '', nama: p.nama, role: 'guest', pid: p.id, deptId: dc_(p.departemen), aktif: true, pangkat: p.pangkat, korps: p.korps };
+}
+/** Guest wajib absen hari ini sebelum melihat menu lain (Unsur Pimpinan tidak diabsen). */
+function sudahAbsen_(me) {
+  if (me.role !== 'guest' || !me.deptId) return true;
+  const c = CacheService.getScriptCache(), k = 'sudah_' + me.pid + '_' + today_();
+  if (c.get(k)) return true;
+  const ada = read_('Absensi').some(function (a) { return a.personel_id === me.pid && a.tanggal === today_(); });
+  if (ada) c.put(k, '1', 21600);
+  return ada;
+}
+function syaratTamu_(me) { if (!sudahAbsen_(me)) throw new Error('Absen dulu hari ini di menu Absen Saya untuk membuka menu lain.'); }
+function awal_(me) {
+  migrasiKolom_();
+  migrasiStatus_();
+  const secs = read_('Seksi'), pers = read_('Personel'), tamu = me.role === 'guest', idx = tamu ? null : indeksKode_(pers);
+  const out = {
+    me: me, today: today_(), settings: settings_(), departments: depts_(),
+    sections: secs.map(function (s) { return { id: s.id, deptId: dc_(s.departemen), nama: s.nama }; }),
+    personnel: pers.map(function (p) { return pClient_(p, secs, tamu ? 'tamu' : idx); }),
+    users: me.role === 'admin' ? read_('Akun').map(uClient_) : [],
+    kegiatan: semuaKegiatan_(tamu),
+  };
+  if (tamu) {
+    const dari = geserTgl_(today_(), -31);
+    out.catatanSaya = read_('Absensi').filter(function (a) { return a.personel_id === me.pid && a.tanggal >= dari; }).map(aClientTamu_);
+    out.sudahAbsen = sudahAbsen_(me);
+  }
+  return out;
+}
+function login(username, password) {
+  const u0 = teks_(username, 30).toLowerCase(), cache = CacheService.getScriptCache(), kGagal = 'gagal_' + u0;
+  const gagal = Number(cache.get(kGagal) || 0);
+  if (gagal >= 5) throw new Error('Terlalu banyak percobaan gagal. Coba lagi 10 menit lagi.');
+  const u = read_('Akun').filter(function (x) { return x.username === u0; })[0];
+  if (!u || hash_(String(password || ''), u.salt) !== u.hash) {
+    cache.put(kGagal, String(gagal + 1), 600);
+    throw new Error('Username atau password salah.');
+  }
+  if (u.aktif !== 'ya') throw new Error('Akun dinonaktifkan. Hubungi administrator.');
+  if (u.peran !== 'admin') throw new Error('Akun ' + u.peran + ' sudah tidak berlaku. Personel masuk dengan kode absen (907 + nama), atau minta akun administrator.');
+  cache.remove(kGagal);
+  const token = uuid_().replace(/-/g, '') + uuid_().replace(/-/g, '');
+  cache.put('sesi_' + token, u.id, SESI_DETIK);
+  const me = uClient_(u);
+  log_(me, 'sesi', 'Login', u.username);
+  return Object.assign({ token: token }, awal_(me));
+}
+/** Masuk guest tanpa kata sandi: 907 + satu kata dari nama sendiri (kata itu harus unik di antara personel). */
+function loginTamu(kode) {
+  const raw = String(kode || '').toLowerCase().replace(/\s+/g, '');
+  if (raw.indexOf(KODE_AWAL) !== 0) throw new Error('Kode absen diawali 907, contoh: 907rozi.');
+  const w = raw.slice(KODE_AWAL.length).replace(/[^a-z]/g, '');
+  if (w.length < 2) throw new Error('Tulis 907 lalu satu kata dari nama Anda, contoh: 907rozi.');
+  const pers = read_('Personel'), hit = indeksKode_(pers)[w] || [];
+  if (!hit.length) throw new Error('Kode tidak dikenal. Gunakan 907 + satu kata dari nama Anda.');
+  if (hit.length > 1) throw new Error('Kata "' + w + '" dipakai ' + hit.length + ' personel. Gunakan kata lain dari nama Anda.');
+  const p = pers.filter(function (x) { return x.id === hit[0]; })[0];
+  const token = uuid_().replace(/-/g, '') + uuid_().replace(/-/g, '');
+  CacheService.getScriptCache().put('sesi_' + token, 'g:' + p.id, SESI_DETIK);
+  return Object.assign({ token: token }, awal_(tamuMe_(p)));
+}
+function logout(token) {
+  if (token) CacheService.getScriptCache().remove('sesi_' + token);
+  return true;
+}
+/** Validasi sesi; pesan diawali "SESI:" membuat tampilan kembali ke halaman login. */
+function auth_(token, roles) {
+  if (!token) throw new Error('SESI: Silakan login.');
+  const c = CacheService.getScriptCache(), id = c.get('sesi_' + token);
+  if (!id) throw new Error('SESI: Sesi berakhir. Silakan login kembali.');
+  let me;
+  if (id.indexOf('g:') === 0) {
+    const p = read_('Personel').filter(function (x) { return x.id === id.slice(2); })[0];
+    if (!p) { c.remove('sesi_' + token); throw new Error('SESI: Data personel Anda tidak ditemukan. Hubungi administrator.'); }
+    me = tamuMe_(p);
+  } else {
+    const u = read_('Akun').filter(function (x) { return x.id === id; })[0];
+    if (!u || u.aktif !== 'ya' || u.peran !== 'admin') { c.remove('sesi_' + token); throw new Error('SESI: Akun tidak aktif.'); }
+    me = uClient_(u);
+  }
+  c.put('sesi_' + token, id, SESI_DETIK);
+  if (roles && roles.indexOf(me.role) < 0) throw new Error('Anda tidak berwenang untuk tindakan ini.');
+  return me;
+}
+function muatAwal(token) { return awal_(auth_(token, ['admin', 'guest'])); }
+
+// =====================================================================
+// LOG
+// =====================================================================
+function logRow_(me, kategori, aksi, rincian) {
+  return { waktu: now_(), pengguna: me ? me.nama : 'Sistem', peran: me ? me.role : '', kategori: kategori, aksi: aksi, rincian: teks_(rincian, 500) };
+}
+function log_(me, kategori, aksi, rincian) { append_('Log', [logRow_(me, kategori, aksi, rincian)]); }
+function muatLog(token, n) {
+  auth_(token, ['admin']);
+  return read_('Log').slice(-Math.min(Number(n) || 7, 50)).reverse()
+    .map(function (r) { return { at: r.waktu, user: r.pengguna, role: r.peran, aksi: r.aksi, detail: r.rincian }; });
+}
+function catatAktivitas(token, aksi, rincian) {
+  const me = auth_(token, ['admin']);
+  const boleh = ['Unduh laporan Excel', 'Unduh laporan PDF', 'Cetak laporan', 'Ekspor personel', 'Logout'];
+  if (boleh.indexOf(aksi) < 0) throw new Error('Aksi tidak dikenal.');
+  log_(me, aksi === 'Logout' ? 'sesi' : 'laporan', aksi, rincian);
+  return true;
+}
+
+// =====================================================================
+// ABSENSI
+// =====================================================================
+function muatAbsensi(token, mulai, selesai) {
+  const me = auth_(token, ['admin', 'guest']);
+  syaratTamu_(me);
+  if (!isISO_(mulai) || !isISO_(selesai)) throw new Error('Tanggal tidak valid.');
+  if (mulai > selesai) { const t = mulai; mulai = selesai; selesai = t; }
+  return {
+    mulai: mulai, selesai: selesai,
+    details: read_('Absensi').filter(function (a) { return a.tanggal >= mulai && a.tanggal <= selesai; }).map(me.role === 'guest' ? aClientTamu_ : aClient_),
+    sessions: read_('Sesi').filter(function (s) { return s.tanggal >= mulai && s.tanggal <= selesai; }).map(sClient_),
+  };
+}
+function cekTanggal_(tgl) {
+  if (!isISO_(tgl)) throw new Error('Tanggal tidak valid.');
+}
+function geserTgl_(tgl, n) {
+  const d = new Date(tgl + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+/** daftar tanggal mulai..selesai (opsional tanpa Sabtu & Minggu) */
+function rentang_(mulai, selesai, lewatiAkhirPekan) {
+  if (!isISO_(mulai) || !isISO_(selesai)) throw new Error('Tanggal rentang tidak valid.');
+  if (selesai < mulai) throw new Error('Tanggal "sampai" tidak boleh lebih awal dari tanggal "dari".');
+  const out = [];
+  for (let t = mulai, i = 0; t <= selesai; t = geserTgl_(t, 1), i++) {
+    if (i >= RENTANG_MAKS) throw new Error('Rentang maksimal ' + RENTANG_MAKS + ' hari per pengisian.');
+    const hari = new Date(t + 'T12:00:00Z').getUTCDay();
+    if (lewatiAkhirPekan && (hari === 0 || hari === 6)) continue;
+    out.push(t);
+  }
+  if (!out.length) throw new Error('Tidak ada tanggal dalam rentang yang dipilih.');
+  return out;
+}
+function cekNext_(next) {
+  const status = next && next.status;
+  if (status === 'HADIR') return { status: 'HADIR', alasan: '', ket: '' };
+  if (status !== 'TIDAK_HADIR') throw new Error('Status tidak valid.');
+  if (ALASAN.indexOf(next.alasan) < 0) throw new Error('Alasan ketidakhadiran wajib dipilih.');
+  const ket = teks_(next.ket, 400);
+  if (ket.length < 3) throw new Error('Keterangan ketidakhadiran wajib diisi.');
+  if (ket.length > 300) throw new Error('Keterangan maksimal 300 karakter.');
+  return { status: 'TIDAK_HADIR', alasan: next.alasan, ket: ket };
+}
+function canWrite_(me, dep, pid) {
+  if (me.role === 'admin') return true;
+  return me.role === 'guest' && !!pid && pid === me.pid;
+}
+function lbl_(status, alasan) { return status === 'HADIR' ? 'HADIR' : 'TIDAK HADIR (' + alasan + ')'; }
+function ctx_() {
+  const pers = {};
+  read_('Personel').forEach(function (p) { pers[p.id] = p; });
+  return { pers: pers, abs: read_('Absensi'), sesi: read_('Sesi'), hist: [], logs: [] };
+}
+function sesiOf_(ctx, tgl, dep) { return ctx.sesi.filter(function (x) { return x.tanggal === tgl && x.departemen === String(dep); })[0]; }
+/** Inti penulisan status (dipakai satuan, massal, dan tandai semua). Mengubah ctx di memori; simpanCtx_ menulis ke Sheet. */
+function tulis_(me, ctx, tgl, pid, n, catatan) {
+  const p = ctx.pers[pid];
+  if (!p) throw new Error('Personel tidak ditemukan.');
+  const old = ctx.abs.filter(function (a) { return a.tanggal === tgl && a.personel_id === pid; })[0];
+  const dep = old ? old.departemen : p.departemen;
+  if (!dep) throw new Error('Unsur pimpinan (tanpa departemen) tidak termasuk absensi.');
+  if (!canWrite_(me, dep, pid)) throw new Error('Anda tidak berwenang mengabsen personel ini.');
+  let s = sesiOf_(ctx, tgl, dep);
+  const t = now_(), cat = teks_(catatan, 300), oleh = me.role === 'guest' ? me.nama + ' (mandiri)' : me.nama;
+  if (!s) { s = { tanggal: tgl, departemen: String(dep), status: 'DRAFT', oleh: me.nama, waktu: t, _new: true }; ctx.sesi.push(s); }
+  const histRow = function (nama, lama) {
+    return { waktu: t, tanggal: tgl, departemen: String(dep), personel_id: pid, nama: nama, status_lama: lama ? lama.status : '', alasan_lama: lama ? lama.alasan : '',
+      keterangan_lama: lama ? lama.keterangan : '', status_baru: n.status, alasan_baru: n.alasan, keterangan_baru: n.ket, catatan: cat, oleh: oleh };
+  };
+  if (old) {
+    if (old.status === n.status && (old.alasan || '') === n.alasan && (old.keterangan || '') === n.ket) return null; // tidak ada perubahan
+    if (s.status === 'FINAL' && cat.length < 5) {
+      throw new Error('Absensi Departemen ' + dep + ' sudah disimpan final. Catatan perubahan wajib diisi (minimal 5 karakter).');
+    }
+    ctx.hist.push(histRow(old.nama, old));
+    ctx.logs.push(logRow_(me, 'absensi', 'Ubah status absensi', old.nama + ' · Departemen ' + dep + ' · ' + tgl + ': ' + lbl_(old.status, old.alasan) +
+      ' → ' + lbl_(n.status, n.alasan) + (cat ? ' · catatan: ' + cat : '')));
+    old.status = n.status; old.alasan = n.alasan; old.keterangan = n.ket; old.oleh = oleh; old.waktu = t; old._dirty = true;
+    return old;
+  }
+  const rec = { id: uuid_(), tanggal: tgl, departemen: String(dep), personel_id: pid, nrp: p.nrp, nama: p.nama, pangkat: p.pangkat, korps: p.korps,
+    status: n.status, alasan: n.alasan, keterangan: n.ket, oleh: oleh, waktu: t, _new: true };
+  ctx.abs.push(rec);
+  ctx.hist.push(histRow(p.nama, null));
+  return rec;
+}
+function simpanCtx_(ctx) {
+  append_('Absensi', ctx.abs.filter(function (a) { return a._new; }));
+  ctx.abs.filter(function (a) { return a._dirty && !a._new; }).forEach(function (a) { update_('Absensi', a); });
+  append_('Sesi', ctx.sesi.filter(function (s) { return s._new; }));
+  ctx.sesi.filter(function (s) { return s._dirty && !s._new; }).forEach(function (s) { update_('Sesi', s); });
+  append_('Riwayat', ctx.hist);
+  append_('Log', ctx.logs);
+}
+/** HADIR / TIDAK HADIR untuk satu personel. */
+function setStatus(token, tgl, pid, next, catatan) {
+  const me = auth_(token, ['admin']);
+  cekTanggal_(tgl);
+  const n = cekNext_(next);
+  return withLock_(function () {
+    const ctx = ctx_(), rec = tulis_(me, ctx, tgl, pid, n, catatan);
+    if (rec && rec._new) ctx.logs.push(logRow_(me, 'absensi', 'Input absensi', rec.nama + ' · Departemen ' + rec.departemen + ' · ' + tgl + ': ' + lbl_(n.status, n.alasan)));
+    if (rec) simpanCtx_(ctx);
+    const r = rec || ctx.abs.filter(function (a) { return a.tanggal === tgl && a.personel_id === pid; })[0];
+    return { rec: aClient_(r), session: sClient_(sesiOf_(ctx, tgl, r.departemen)) };
+  });
+}
+/** Input massal: status sama untuk beberapa personel; semua tersimpan atau tidak sama sekali. */
+function setStatusMassal(token, tgl, deptId, pids, next, catatan) {
+  const me = auth_(token, ['admin']);
+  cekTanggal_(tgl);
+  const n = cekNext_(next);
+  if (!Array.isArray(pids) || !pids.length) throw new Error('Pilih minimal satu personel.');
+  if (pids.length > 200) throw new Error('Maksimal 200 personel per proses.');
+  return withLock_(function () {
+    const ctx = ctx_(), recs = [];
+    pids.forEach(function (pid) { const r = tulis_(me, ctx, tgl, String(pid), n, catatan); if (r) recs.push(r); }); // gagal satu → error, belum ada yang ditulis
+    if (recs.length) {
+      ctx.logs.push(logRow_(me, 'absensi', 'Input massal', 'Departemen ' + dn_(deptId) + ' · ' + tgl + ' · ' + recs.length + ' personel: ' + lbl_(n.status, n.alasan)));
+      simpanCtx_(ctx);
+    }
+    return { count: recs.length, recs: recs.map(aClient_), session: sClient_(sesiOf_(ctx, tgl, dn_(deptId))) };
+  });
+}
+/** Tandai semua personel BELUM DIABSEN di satu departemen sebagai HADIR. */
+function tandaiSemuaHadir(token, tgl, deptId) {
+  const me = auth_(token, ['admin']);
+  cekTanggal_(tgl);
+  const dep = dn_(deptId);
+  if (!canWrite_(me, dep)) throw new Error('Anda tidak berwenang mengabsen Departemen ' + dep + '.');
+  return withLock_(function () {
+    const ctx = ctx_(), recs = [];
+    Object.keys(ctx.pers).forEach(function (id) {
+      const p = ctx.pers[id];
+      if (p.departemen !== String(dep)) return;
+      if (ctx.abs.some(function (a) { return a.tanggal === tgl && a.personel_id === id; })) return;
+      const r = tulis_(me, ctx, tgl, id, { status: 'HADIR', alasan: '', ket: '' }, 'Tandai semua hadir');
+      if (r) recs.push(r);
+    });
+    if (recs.length) { ctx.logs.push(logRow_(me, 'absensi', 'Tandai semua hadir', 'Departemen ' + dep + ' · ' + tgl + ' · ' + recs.length + ' personel')); simpanCtx_(ctx); }
+    return { count: recs.length, recs: recs.map(aClient_), session: sClient_(sesiOf_(ctx, tgl, dep)) };
+  });
+}
+/** Admin: TIDAK HADIR (atau HADIR) untuk satu personel pada rentang tanggal. Tanggal yang sudah final wajib disertai catatan. */
+function setStatusRentang(token, pid, mulai, selesai, next, lewatiAkhirPekan, catatan) {
+  const me = auth_(token, ['admin']);
+  const n = cekNext_(next), tgls = rentang_(mulai, selesai, !!lewatiAkhirPekan);
+  return withLock_(function () {
+    const ctx = ctx_(), recs = [];
+    tgls.forEach(function (tgl) { const r = tulis_(me, ctx, tgl, String(pid), n, catatan); if (r) recs.push(r); }); // gagal satu → belum ada yang ditulis
+    const p = ctx.pers[String(pid)];
+    if (recs.length) {
+      ctx.logs.push(logRow_(me, 'absensi', 'Input absensi rentang', p.nama + ' · ' + mulai + ' s.d. ' + selesai + ' · ' + recs.length + ' tanggal: ' + lbl_(n.status, n.alasan)));
+      simpanCtx_(ctx);
+    }
+    const ses = {};
+    recs.forEach(function (r) { ses[r.tanggal] = sClient_(sesiOf_(ctx, r.tanggal, r.departemen)); });
+    return { count: recs.length, recs: recs.map(aClient_), sessions: Object.keys(ses).map(function (k) { return ses[k]; }) };
+  });
+}
+/** Guest: absen diri sendiri. HADIR hanya hari ini; TIDAK HADIR boleh rentang tanggal. Tanggal yang sudah terisi/final tidak diubah. */
+function absenMandiri(token, d) {
+  const me = auth_(token, ['guest']);
+  d = d || {};
+  if (!me.deptId) throw new Error('Unsur Pimpinan tidak termasuk absensi.');
+  const today = today_();
+  let n, tgls;
+  if (d.status === 'HADIR') { n = { status: 'HADIR', alasan: '', ket: '' }; tgls = [today]; }
+  else { n = cekNext_({ status: 'TIDAK_HADIR', alasan: d.alasan, ket: d.ket }); tgls = rentang_(d.mulai || today, d.selesai || d.mulai || today, !!d.lewati); }
+  return withLock_(function () {
+    const ctx = ctx_(), dibuat = [], dilewati = [];
+    tgls.forEach(function (tgl) {
+      if (ctx.abs.some(function (a) { return a.tanggal === tgl && a.personel_id === me.pid; })) { dilewati.push({ tgl: tgl, sebab: 'sudah terisi' }); return; }
+      const s = sesiOf_(ctx, tgl, dn_(me.deptId));
+      if (s && s.status === 'FINAL') { dilewati.push({ tgl: tgl, sebab: 'sudah disimpan final' }); return; }
+      const r = tulis_(me, ctx, tgl, me.pid, n, '');
+      if (r) dibuat.push(r);
+    });
+    if (!dibuat.length) {
+      throw new Error(n.status === 'HADIR' ? 'Anda sudah tercatat absen hari ini. Perubahan hanya oleh administrator.'
+        : 'Semua tanggal yang dipilih sudah terisi atau sudah final. Perubahan hanya oleh administrator.');
+    }
+    const rng = tgls.length > 1 ? tgls[0] + ' s.d. ' + tgls[tgls.length - 1] : tgls[0];
+    ctx.logs.push(logRow_(me, 'absensi', 'Absen mandiri', me.nama + ' · ' + rng + ' · ' + dibuat.length + ' tanggal: ' + lbl_(n.status, n.alasan)));
+    simpanCtx_(ctx);
+    if (dibuat.some(function (r) { return r.tanggal === today; })) CacheService.getScriptCache().put('sudah_' + me.pid + '_' + today, '1', 21600);
+    return { recs: dibuat.map(aClientTamu_), dilewati: dilewati, sudahAbsen: sudahAbsen_(me) };
+  });
+}
+/** Simpan absensi departemen (FINAL). Ditolak bila masih ada personel BELUM DIABSEN. */
+function simpanFinal(token, tgl, deptId) {
+  const me = auth_(token, ['admin']);
+  const dep = dn_(deptId);
+  if (!canWrite_(me, dep)) throw new Error('Anda tidak berwenang menyimpan absensi Departemen ' + dep + '.');
+  return withLock_(function () {
+    const ctx = ctx_();
+    const hari = ctx.abs.filter(function (a) { return a.tanggal === tgl && a.departemen === String(dep); });
+    const belum = Object.keys(ctx.pers).filter(function (id) {
+      const p = ctx.pers[id];
+      return p.departemen === String(dep) && !ctx.abs.some(function (a) { return a.tanggal === tgl && a.personel_id === id; });
+    }).length;
+    if (belum) throw new Error('Masih ada ' + belum + ' personel berstatus BELUM DIABSEN. Lengkapi sebelum menyimpan.');
+    const s = sesiOf_(ctx, tgl, dep);
+    if (!s || !hari.length) throw new Error('Belum ada data absensi untuk disimpan.');
+    s.status = 'FINAL'; s.oleh = me.nama; s.waktu = now_();
+    update_('Sesi', s);
+    const h = hari.filter(function (a) { return a.status === 'HADIR'; }).length;
+    log_(me, 'absensi', 'Simpan absensi (final)', 'Departemen ' + dep + ' · ' + tgl + ' · Hadir ' + h + ' / Tidak hadir ' + (hari.length - h));
+    return { session: sClient_(s) };
+  });
+}
+function riwayatPersonel(token, tgl, pid) {
+  auth_(token, ['admin']);
+  return read_('Riwayat').filter(function (r) { return r.tanggal === tgl && r.personel_id === pid; }).reverse().map(histClient_);
+}
+function histClient_(r) {
+  return { at: r.waktu, tgl: r.tanggal, deptId: dc_(r.departemen), pid: r.personel_id, nama: r.nama,
+    dari: r.status_lama ? { status: r.status_lama, alasan: r.alasan_lama || null, ket: r.keterangan_lama } : null,
+    ke: { status: r.status_baru, alasan: r.alasan_baru || null, ket: r.keterangan_baru }, catatan: r.catatan, by: r.oleh };
+}
+function muatRiwayat(token, jenis, q, offset) {
+  auth_(token, ['admin']);
+  const s = teks_(q, 100).toLowerCase(), off = Math.max(0, Number(offset) || 0), LIM = 200;
+  let rows;
+  if (jenis === 'aktivitas') {
+    rows = read_('Log').reverse().filter(function (r) { return !s || [r.pengguna, r.aksi, r.rincian].join(' ').toLowerCase().indexOf(s) >= 0; })
+      .map(function (r) { return { at: r.waktu, user: r.pengguna, role: r.peran, aksi: r.aksi, detail: r.rincian }; });
+  } else {
+    rows = read_('Riwayat').reverse().filter(function (r) { return !s || [r.nama, r.oleh, r.catatan].join(' ').toLowerCase().indexOf(s) >= 0; }).map(histClient_);
+  }
+  return { rows: rows.slice(off, off + LIM), more: rows.length > off + LIM };
+}
+
+// =====================================================================
+// PERSONEL (admin)
+// =====================================================================
+function cekPersonel_(d, secs) {
+  const nrp = teks_(d.nrp, 30), nama = teks_(d.nama, 120), pangkat = teks_(d.pangkat, 20), jabatan = teks_(d.jabatan, 120);
+  if (!nrp || !nama || !pangkat || !jabatan) throw new Error('Lengkapi NRP, nama, pangkat, dan jabatan.');
+  if (!/^[0-9A-Za-z/.\-]{4,25}$/.test(nrp)) throw new Error('Format NRP "' + nrp + '" tidak valid.');
+  if (PANGKAT.indexOf(pangkat) < 0) throw new Error('Pangkat "' + pangkat + '" tidak dikenal.');
+  if (nama.length > 100 || jabatan.length > 100) throw new Error('Nama atau jabatan terlalu panjang.');
+  const dep = d.deptId ? dn_(d.deptId) : 0;
+  if (dep && !(dep >= 1 && dep <= 4)) throw new Error('Departemen tidak valid.');
+  let seksi = '';
+  if (dep && d.sectionId) {
+    const s = secs.filter(function (x) { return x.id === d.sectionId && x.departemen === String(dep); })[0];
+    if (!s) throw new Error('Seksi bukan bagian dari departemen yang dipilih.');
+    seksi = s.nama;
+  }
+  const tgl = teks_(d.tglLahir, 10);
+  if (tgl && (!isISO_(tgl) || tgl > today_() || tgl < '1940-01-01')) throw new Error('Tanggal lahir tidak valid.');
+  const pg = teks_(d.panggilan, 30);
+  if (pg && !/^[A-Za-z]{2,20}$/.test(pg)) throw new Error('Nama panggilan berupa satu kata huruf saja (2–20 huruf), tanpa spasi atau angka.');
+  return { nrp: nrp, nama: nama, pangkat: pangkat, korps: teks_(d.korps, 20), tempat_lahir: teks_(d.tempatLahir, 60), tanggal_lahir: tgl,
+    jabatan: jabatan, departemen: dep ? String(dep) : '', seksi: seksi, status: statusP_(d.status), panggilan: pg };
+}
+function namaDep_(no) { return no ? 'Departemen ' + no : 'Unsur Pimpinan'; }
+function simpanPersonel(token, d, id) {
+  const me = auth_(token, ['admin']);
+  return withLock_(function () {
+    const all = read_('Personel'), secs = read_('Seksi'), v = cekPersonel_(d || {}, secs);
+    if (all.some(function (p) { return p.nrp.toLowerCase() === v.nrp.toLowerCase() && p.id !== id; })) throw new Error('NRP ' + v.nrp + ' sudah terdaftar.');
+    const pgk = v.panggilan.toLowerCase(), bentrok = pgk && all.filter(function (p) { return p.id !== id && kataPersonel_(p).indexOf(pgk) >= 0; })[0];
+    if (bentrok) throw new Error('Panggilan "' + v.panggilan + '" sudah dipakai sebagai nama/panggilan ' + bentrok.nama + '. Pilih panggilan lain.');
+    let p;
+    if (id) {
+      p = all.filter(function (x) { return x.id === id; })[0];
+      if (!p) throw new Error('Personel tidak ditemukan.');
+      const dari = p.departemen;
+      Object.keys(v).forEach(function (k) { p[k] = v[k]; });
+      p.diubah = now_();
+      update_('Personel', p);
+      if (dari !== v.departemen) log_(me, 'data', 'Pindah departemen personel', p.nama + ': ' + namaDep_(dari) + ' → ' + namaDep_(v.departemen));
+      else log_(me, 'data', 'Ubah personel', p.nama + ' (' + p.nrp + ')');
+    } else {
+      p = Object.assign({ id: uuid_(), diubah: now_() }, v);
+      append_('Personel', [p]);
+      all.push(p);
+      log_(me, 'data', 'Tambah personel', p.nama + ' (' + p.nrp + ') · ' + namaDep_(p.departemen));
+    }
+    const idx = indeksKode_(all);
+    return { person: pClient_(p, secs, idx), personnel: all.map(function (x) { return pClient_(x, secs, idx); }) };
+  });
+}
+function hapusPersonel(token, id) {
+  const me = auth_(token, ['admin']);
+  return withLock_(function () {
+    const p = read_('Personel').filter(function (x) { return x.id === id; })[0];
+    if (!p) throw new Error('Personel tidak ditemukan.');
+    deleteRow_('Personel', p._row);
+    log_(me, 'data', 'Hapus personel', p.nama + ' (' + p.nrp + ') · ' + namaDep_(p.departemen));
+    return { ok: true };
+  });
+}
+function ubahStatusPersonel(token, id, status) {
+  const me = auth_(token, ['admin']);
+  if (!STATUS_P[status]) throw new Error('Status harus TD atau TL.');
+  return withLock_(function () {
+    const p = read_('Personel').filter(function (x) { return x.id === id; })[0];
+    if (!p) throw new Error('Personel tidak ditemukan. Muat ulang halaman.');
+    if (p.status !== status) {
+      p.status = status; p.diubah = now_();
+      update_('Personel', p);
+      log_(me, 'data', 'Ubah status personel', p.nama + ': ' + status + ' (' + STATUS_P[status] + ')');
+    }
+    return { person: pClient_(p, read_('Seksi'), indeksKode_(read_('Personel'))) };
+  });
+}
+/** Impor/perbarui banyak personel sekaligus (kunci: NRP). */
+function imporPersonel(token, rows) {
+  const me = auth_(token, ['admin']);
+  if (!Array.isArray(rows) || !rows.length) throw new Error('Tidak ada data untuk diimpor.');
+  if (rows.length > 2000) throw new Error('Maksimal 2.000 baris per impor.');
+  return withLock_(function () {
+    const all = read_('Personel'), secs = read_('Seksi'), errors = [];
+    let baru = 0, ubah = 0;
+    rows.forEach(function (d, i) {
+      try {
+        const v = cekPersonel_(d, secs);
+        const p = all.filter(function (x) { return x.nrp.toLowerCase() === v.nrp.toLowerCase(); })[0];
+        if (p) { const pg = p.panggilan; Object.keys(v).forEach(function (k) { p[k] = v[k]; }); if (!v.panggilan) p.panggilan = pg; p.diubah = now_(); ubah++; }
+        else { all.push(Object.assign({ id: uuid_(), diubah: now_() }, v)); baru++; }
+      } catch (e) { errors.push('Baris ' + (i + 2) + ': ' + e.message); }
+    });
+    writeAll_('Personel', all);
+    log_(me, 'data', 'Impor personel', baru + ' baru, ' + ubah + ' diperbarui, ' + errors.length + ' ditolak');
+    const sem = read_('Personel'), idx = indeksKode_(sem);
+    return { personnel: sem.map(function (p) { return pClient_(p, secs, idx); }), baru: baru, ubah: ubah, errors: errors };
+  });
+}
+
+// =====================================================================
+// STRUKTUR ORGANISASI (admin)
+// =====================================================================
+function seksiClient_() { return read_('Seksi').map(function (s) { return { id: s.id, deptId: dc_(s.departemen), nama: s.nama }; }); }
+function simpanDepartemen(token, deptId, nama) {
+  const me = auth_(token, ['admin']);
+  const v = teks_(nama, 60);
+  if (v.length < 3) throw new Error('Nama departemen minimal 3 karakter.');
+  return withLock_(function () {
+    const all = read_('Departemen'), d = all.filter(function (x) { return x.no === String(dn_(deptId)); })[0];
+    if (!d) throw new Error('Departemen tidak ditemukan.');
+    if (all.some(function (x) { return x !== d && x.nama.toLowerCase() === v.toLowerCase(); })) throw new Error('Nama departemen sudah dipakai.');
+    const lama = d.nama; d.nama = v; update_('Departemen', d);
+    log_(me, 'data', 'Ubah nama departemen', lama + ' → ' + v);
+    return { departments: depts_() };
+  });
+}
+function tambahSeksi(token, deptId, nama) {
+  const me = auth_(token, ['admin']);
+  const v = teks_(nama, 60), dep = String(dn_(deptId));
+  if (v.length < 2) throw new Error('Isi nama seksi.');
+  return withLock_(function () {
+    if (read_('Seksi').some(function (s) { return s.departemen === dep && s.nama.toLowerCase() === v.toLowerCase(); })) throw new Error('Seksi dengan nama itu sudah ada.');
+    append_('Seksi', [{ id: 'S' + uuid_().slice(0, 8), departemen: dep, nama: v }]);
+    log_(me, 'data', 'Tambah seksi', v + ' · Departemen ' + dep);
+    return { sections: seksiClient_() };
+  });
+}
+function ubahSeksi(token, id, nama) {
+  const me = auth_(token, ['admin']);
+  const v = teks_(nama, 60);
+  if (v.length < 2) throw new Error('Nama seksi terlalu pendek.');
+  return withLock_(function () {
+    const secs = read_('Seksi'), s = secs.filter(function (x) { return x.id === id; })[0];
+    if (!s) throw new Error('Seksi tidak ditemukan.');
+    if (secs.some(function (x) { return x !== s && x.departemen === s.departemen && x.nama.toLowerCase() === v.toLowerCase(); })) throw new Error('Seksi dengan nama itu sudah ada.');
+    const lama = s.nama; s.nama = v; update_('Seksi', s);
+    const pers = read_('Personel'); let n = 0;
+    pers.forEach(function (p) { if (p.departemen === s.departemen && p.seksi === lama) { p.seksi = v; n++; } });
+    if (n) writeAll_('Personel', pers);
+    log_(me, 'data', 'Ubah seksi', lama + ' → ' + v);
+    const secs2 = read_('Seksi');
+    const sem = read_('Personel'), idx = indeksKode_(sem);
+    return { sections: seksiClient_(), personnel: sem.map(function (p) { return pClient_(p, secs2, idx); }) };
+  });
+}
+function hapusSeksi(token, id) {
+  const me = auth_(token, ['admin']);
+  return withLock_(function () {
+    const s = read_('Seksi').filter(function (x) { return x.id === id; })[0];
+    if (!s) throw new Error('Seksi tidak ditemukan.');
+    const n = read_('Personel').filter(function (p) { return p.departemen === s.departemen && p.seksi === s.nama; }).length;
+    if (n) throw new Error('Seksi masih memiliki ' + n + ' personel.');
+    deleteRow_('Seksi', s._row);
+    log_(me, 'data', 'Hapus seksi', s.nama);
+    return { sections: seksiClient_() };
+  });
+}
+
+// =====================================================================
+// AKUN & PENGATURAN (admin)
+// =====================================================================
+function simpanAkun(token, d, id) {
+  const me = auth_(token, ['admin']);
+  d = d || {};
+  const nama = teks_(d.nama, 80), aktif = !!d.aktif;
+  if (nama.length < 2) throw new Error('Nama wajib diisi.');
+  if (id === me.id && !aktif) throw new Error('Anda tidak dapat menonaktifkan akun sendiri.');
+  if (!id || d.password) cekSandi_(String(d.password || ''));
+  return withLock_(function () {
+    const all = read_('Akun');
+    if (id) {
+      const u = all.filter(function (x) { return x.id === id; })[0];
+      if (!u) throw new Error('Akun tidak ditemukan.');
+      u.nama = nama; u.aktif = aktif ? 'ya' : 'tidak';
+      if (d.jadikanAdmin && u.peran !== 'admin') { u.peran = 'admin'; u.departemen = ''; }
+      if (d.password) { u.salt = uuid_(); u.hash = hash_(d.password, u.salt); }
+      update_('Akun', u);
+      log_(me, 'akun', 'Ubah akun', u.username + ' (' + u.peran + ')' + (d.password ? ' · kata sandi diganti' : '') + (aktif ? '' : ' · nonaktif'));
+    } else {
+      const username = teks_(d.username, 30).toLowerCase();
+      if (!/^[a-z0-9._]{3,30}$/.test(username)) throw new Error('Username 3–30 karakter: huruf kecil, angka, titik, garis bawah.');
+      if (all.some(function (x) { return x.username === username; })) throw new Error('Username sudah dipakai.');
+      const salt = uuid_();
+      append_('Akun', [{ id: uuid_(), username: username, nama: nama, peran: 'admin', departemen: '', aktif: aktif ? 'ya' : 'tidak', salt: salt, hash: hash_(d.password, salt), dibuat: now_() }]);
+      log_(me, 'akun', 'Tambah akun', username + ' (admin)');
+    }
+    return { users: read_('Akun').map(uClient_) };
+  });
+}
+function simpanPengaturan(token, s) {
+  const me = auth_(token, ['admin']);
+  s = s || {};
+  const nama = teks_(s.namaSatker, 120);
+  if (nama.length < 3) throw new Error('Nama Satker wajib diisi.');
+  const ttd = function (t) { t = t || {}; return JSON.stringify({ aktif: !!t.aktif, label: teks_(t.label, 60), jabatan: teks_(t.jabatan, 120), nama: teks_(t.nama, 120), pangkatNrp: teks_(t.pangkatNrp, 120) }); };
+  return withLock_(function () {
+    writeAll_('Pengaturan', [
+      { kunci: 'nama_satker', nilai: nama }, { kunci: 'kota', nilai: teks_(s.kota, 60) },
+      { kunci: 'ttd_kiri', nilai: ttd(s.ttdKiri) }, { kunci: 'ttd_kanan', nilai: ttd(s.ttdKanan) },
+    ]);
+    log_(me, 'data', 'Ubah pengaturan', 'Identitas Satker & kolom pengesahan');
+    return { settings: settings_() };
+  });
+}
+
+// =====================================================================
+// KEGIATAN — maks. 10 kegiatan per tanggal, peserta dari tab Personel
+// =====================================================================
+function isJam_(t) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || '')); }
+function persIdx_() { const m = {}; read_('Personel').forEach(function (p) { m[p.id] = p; }); return m; }
+function kegOf_(id) {
+  const k = read_('Kegiatan').filter(function (x) { return x.id === String(id || ''); })[0];
+  if (!k) throw new Error('Kegiatan tidak ditemukan (mungkin sudah dihapus). Muat ulang halaman.');
+  return k;
+}
+/** bentuk data untuk tampilan; personel yang sudah dihapus tetap tampil dari data saat ditambahkan */
+function kClient_(k, peserta, pers, tamu) {
+  const ps = peserta.filter(function (x) { return x.kegiatan_id === k.id; }), info = {};
+  ps.forEach(function (x) {
+    if (!pers[x.personel_id]) info[x.personel_id] = { id: x.personel_id, nrp: tamu ? '' : x.nrp, nama: x.nama, pangkat: x.pangkat, korps: x.korps, jabatan: x.jabatan, deptId: dc_(x.departemen), status: 'Dihapus' };
+  });
+  return { id: k.id, tgl: k.tanggal, tglAkhir: k.tanggal_selesai || k.tanggal, nama: k.nama, mulai: k.jam_mulai, selesai: k.jam_selesai, tempat: k.tempat, ket: k.keterangan,
+    warna: KEG_WARNA.indexOf(k.warna) >= 0 ? k.warna : KEG_WARNA[0], done: k.status === 'selesai', doneBy: k.selesai_oleh, doneAt: k.selesai_waktu,
+    by: k.oleh, at: k.waktu, peserta: ps.map(function (x) { return x.personel_id; }), info: info };
+}
+function semuaKegiatan_(tamu) {
+  const pers = persIdx_(), peserta = read_('PesertaKegiatan');
+  return read_('Kegiatan').map(function (k) { return kClient_(k, peserta, pers, tamu); });
+}
+function muatKegiatan(token) {
+  const me = auth_(token, ['admin', 'guest']);
+  syaratTamu_(me);
+  return { kegiatan: semuaKegiatan_(me.role === 'guest') };
+}
+function cekKegiatan_(d) {
+  d = d || {};
+  const v = { tanggal: teks_(d.tgl, 10), tanggal_selesai: teks_(d.tglAkhir || d.tgl, 10), nama: teks_(d.nama, 200).replace(/\s+/g, ' '),
+    jam_mulai: teks_(d.mulai, 5), jam_selesai: teks_(d.selesai, 5), tempat: teks_(d.tempat, 200), keterangan: teks_(d.ket, 400),
+    warna: KEG_WARNA.indexOf(d.warna) >= 0 ? d.warna : KEG_WARNA[0] };
+  if (!isISO_(v.tanggal) || !isISO_(v.tanggal_selesai)) throw new Error('Tanggal kegiatan tidak valid.');
+  if (v.tanggal_selesai < v.tanggal) throw new Error('Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+  if (geserTgl_(v.tanggal, 366) < v.tanggal_selesai) throw new Error('Lama kegiatan maksimal 1 tahun.');
+  if (v.nama.length < 3) throw new Error('Nama kegiatan wajib diisi (minimal 3 karakter).');
+  if (v.nama.length > 100 || v.tempat.length > 100) throw new Error('Nama kegiatan dan tempat maksimal 100 karakter.');
+  if (v.keterangan.length > 300) throw new Error('Keterangan maksimal 300 karakter.');
+  if ((v.jam_mulai && !isJam_(v.jam_mulai)) || (v.jam_selesai && !isJam_(v.jam_selesai))) throw new Error('Format jam tidak valid (JJ:MM).');
+  if (!v.jam_mulai && v.jam_selesai) throw new Error('Isi jam mulai terlebih dahulu.');
+  if (v.jam_mulai && v.jam_selesai && v.tanggal === v.tanggal_selesai && v.jam_selesai < v.jam_mulai) throw new Error('Jam selesai tidak boleh lebih awal dari jam mulai.');
+  return v;
+}
+function akhirK_(k) { return k.tanggal_selesai || k.tanggal; }
+function simpanKegiatan(token, d, id) {
+  const me = auth_(token, ['admin']), v = cekKegiatan_(d);
+  return withLock_(function () {
+    const lain = read_('Kegiatan').filter(function (k) { return k.id !== id && k.tanggal <= v.tanggal_selesai && akhirK_(k) >= v.tanggal; });
+    if (lain.some(function (k) { return k.nama.toLowerCase() === v.nama.toLowerCase(); })) throw new Error('Kegiatan dengan nama yang sama sudah ada pada rentang tanggal ini.');
+    for (let t = v.tanggal; t <= v.tanggal_selesai; t = geserTgl_(t, 1)) {
+      const n = lain.filter(function (k) { return k.tanggal <= t && akhirK_(k) >= t; }).length;
+      if (n >= KEG_MAX) throw new Error('Tanggal ' + t + ' sudah memiliki ' + KEG_MAX + ' kegiatan (batas maksimal).');
+    }
+    let k;
+    const rng = v.tanggal + (v.tanggal_selesai !== v.tanggal ? ' s.d. ' + v.tanggal_selesai : '');
+    if (id) {
+      k = kegOf_(id);
+      Object.keys(v).forEach(function (c) { k[c] = v[c]; });
+      k.diubah = now_();
+      update_('Kegiatan', k);
+      log_(me, 'kegiatan', 'Ubah kegiatan', k.nama + ' · ' + rng);
+    } else {
+      k = Object.assign({ id: uuid_(), oleh: me.nama, waktu: now_(), diubah: '', status: '', selesai_oleh: '', selesai_waktu: '' }, v);
+      append_('Kegiatan', [k]);
+      log_(me, 'kegiatan', 'Tambah kegiatan', k.nama + ' · ' + rng);
+    }
+    return { kegiatan: kClient_(k, read_('PesertaKegiatan'), persIdx_()) };
+  });
+}
+/** Tandai kegiatan selesai (atau batalkan tanda selesai). Kegiatan juga dianggap selesai otomatis setelah tanggal selesainya lewat. */
+function selesaikanKegiatan(token, id, batal) {
+  const me = auth_(token, ['admin']);
+  return withLock_(function () {
+    const k = kegOf_(id);
+    if (batal) { k.status = ''; k.selesai_oleh = ''; k.selesai_waktu = ''; }
+    else { k.status = 'selesai'; k.selesai_oleh = me.nama; k.selesai_waktu = now_(); }
+    update_('Kegiatan', k);
+    log_(me, 'kegiatan', batal ? 'Batalkan selesai kegiatan' : 'Selesaikan kegiatan', k.nama);
+    return { kegiatan: kClient_(k, read_('PesertaKegiatan'), persIdx_()) };
+  });
+}
+function hapusKegiatan(token, id) {
+  const me = auth_(token, ['admin']);
+  return withLock_(function () {
+    const k = kegOf_(id), ps = read_('PesertaKegiatan'), sisa = ps.filter(function (x) { return x.kegiatan_id !== k.id; });
+    if (sisa.length !== ps.length) writeAll_('PesertaKegiatan', sisa);
+    deleteRow_('Kegiatan', k._row);
+    log_(me, 'kegiatan', 'Hapus kegiatan', k.nama + ' · ' + k.tanggal + ' · ' + (ps.length - sisa.length) + ' peserta');
+    return { ok: true };
+  });
+}
+function tambahPesertaKegiatan(token, id, pids) {
+  const me = auth_(token, ['admin']);
+  if (!Array.isArray(pids) || !pids.length) throw new Error('Pilih minimal satu personel.');
+  if (pids.length > 1000) throw new Error('Terlalu banyak personel dalam satu kali simpan.');
+  return withLock_(function () {
+    const k = kegOf_(id), pers = persIdx_(), ps = read_('PesertaKegiatan'), ada = {}, baru = [], t = now_();
+    ps.forEach(function (x) { if (x.kegiatan_id === k.id) ada[x.personel_id] = true; });
+    pids.forEach(function (pid) {
+      pid = String(pid); const p = pers[pid];
+      if (!p || ada[pid]) return;
+      ada[pid] = true;
+      baru.push({ kegiatan_id: k.id, personel_id: pid, nrp: p.nrp, nama: p.nama, pangkat: p.pangkat, korps: p.korps, jabatan: p.jabatan, departemen: p.departemen, oleh: me.nama, waktu: t });
+    });
+    if (!baru.length) throw new Error('Tidak ada personel baru untuk ditambahkan.');
+    append_('PesertaKegiatan', baru);
+    log_(me, 'kegiatan', 'Tambah peserta kegiatan', k.nama + ' · ' + baru.length + ' personel');
+    return { jumlah: baru.length, kegiatan: kClient_(k, ps.concat(baru), pers) };
+  });
+}
+function hapusPesertaKegiatan(token, id, pid) {
+  const me = auth_(token, ['admin']);
+  return withLock_(function () {
+    const k = kegOf_(id), ps = read_('PesertaKegiatan');
+    const row = ps.filter(function (x) { return x.kegiatan_id === k.id && x.personel_id === String(pid || ''); })[0];
+    if (!row) throw new Error('Personel tersebut bukan peserta kegiatan ini.');
+    deleteRow_('PesertaKegiatan', row._row);
+    log_(me, 'kegiatan', 'Hapus peserta kegiatan', row.nama + ' dari ' + k.nama);
+    return { kegiatan: kClient_(k, ps.filter(function (x) { return x !== row; }), persIdx_()) };
+  });
+}
+
+// =====================================================================
+// SIMPAN LAPORAN KE GOOGLE DRIVE
+// =====================================================================
+function simpanKeDrive(token, namaBerkas, mime, base64) {
+  const me = auth_(token, ['admin']);
+  const nama = teks_(namaBerkas, 150).replace(/[\\/:*?"<>|]/g, '_');
+  if (!/\.(xlsx|pdf)$/i.test(nama)) throw new Error('Hanya berkas Excel atau PDF.');
+  if (['application/pdf', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].indexOf(mime) < 0) throw new Error('Jenis berkas tidak didukung.');
+  const it = DriveApp.getFoldersByName(FOLDER_LAPORAN);
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_LAPORAN);
+  const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(String(base64)), mime, nama));
+  log_(me, 'laporan', 'Simpan laporan ke Drive', nama);
+  return { url: file.getUrl(), nama: file.getName(), folder: FOLDER_LAPORAN };
+}
+
+// =====================================================================
+// PEMASANGAN — jalankan sekali dari editor Apps Script
+// =====================================================================
+function setup() {
+  hanyaEditor_();
+  const ss = ss_();
+  Object.keys(SHEETS).forEach(function (n) { buatTab_(ss, n); });
+  migrasiKolom_(true);   // tab lama: tambah judul kolom baru (panggilan, tanggal_selesai, warna, status, …)
+  ['Sheet1', 'Lembar1', 'Lembar 1'].forEach(function (n) {
+    const s = ss.getSheetByName(n);
+    if (s && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s);
+  });
+  if (!read_('Pengaturan').length) {
+    append_('Pengaturan', [
+      { kunci: 'nama_satker', nilai: DATA_DASAR.satker }, { kunci: 'kota', nilai: '..........' },
+      { kunci: 'ttd_kiri', nilai: JSON.stringify(DATA_DASAR.ttdKiri) }, { kunci: 'ttd_kanan', nilai: JSON.stringify(DATA_DASAR.ttdKanan) },
+    ]);
+  }
+  if (!read_('Departemen').length) append_('Departemen', [1, 2, 3, 4].map(function (i) { return { no: String(i), nama: 'Departemen ' + i }; }));
+  if (!read_('Seksi').length) {
+    const rows = [];
+    Object.keys(DATA_DASAR.seksi).forEach(function (dep) { DATA_DASAR.seksi[dep].forEach(function (nama) { rows.push({ id: 'S' + uuid_().slice(0, 8), departemen: dep, nama: nama }); }); });
+    append_('Seksi', rows);
+  }
+  if (!read_('Personel').length) {
+    append_('Personel', DATA_DASAR.personel.map(function (r) {
+      return { id: uuid_(), nrp: r[0], nama: r[1], pangkat: r[2], korps: r[3], tempat_lahir: r[4], tanggal_lahir: r[5], jabatan: r[6],
+        departemen: r[7] ? String(r[7]) : '', seksi: r[8], status: 'TD', diubah: now_() };
+    }));
+  }
+  let pesan = 'Setup selesai: tab dan data dasar siap.';
+  if (!read_('Akun').length) {
+    const pw = sandiAcak_(), salt = uuid_();
+    append_('Akun', [{ id: uuid_(), username: 'admin', nama: 'Administrator', peran: 'admin', departemen: '', aktif: 'ya', salt: salt, hash: hash_(pw, salt), dibuat: now_() }]);
+    pesan += ' Akun admin dibuat — username: admin, kata sandi sementara: ' + pw + ' (segera ganti di menu Akun Pengguna).';
+  }
+  Logger.log(pesan);
+  return 'Setup selesai. Lihat Log eksekusi.';
+}
+/** Bila lupa kata sandi admin: jalankan fungsi ini dari editor, kata sandi baru muncul di Log eksekusi. */
+function resetSandiAdmin() {
+  hanyaEditor_();
+  const all = read_('Akun'), u = all.filter(function (x) { return x.username === 'admin'; })[0];
+  if (!u) throw new Error('Akun "admin" tidak ditemukan.');
+  const pw = sandiAcak_();
+  u.salt = uuid_(); u.hash = hash_(pw, u.salt); u.aktif = 'ya'; u.peran = 'admin';
+  update_('Akun', u);
+  log_(null, 'akun', 'Reset kata sandi admin', 'melalui editor Apps Script');
+  Logger.log('Kata sandi baru admin: ' + pw);
+  return 'Kata sandi baru tercatat di Log eksekusi.';
+}
+function sandiAcak_() {
+  const c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz';
+  let s = '';
+  for (let i = 0; i < 8; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+  return s + (10 + Math.floor(Math.random() * 90));
+}
+
+// =====================================================================
+// DATA DASAR — 79 personel KRI Bontang-907 (Hasil Tes Kesegaran Jasmani Periodik II 2026)
+// [nrp, nama, pangkat, korps, tempat lahir, tanggal lahir, jabatan, departemen (0 = Unsur Pimpinan), seksi]
+// NRP 'CEK-NRP-xx' = NRP di dokumen sumber rusak; ganti dengan NRP asli melalui menu Data Personel.
+// =====================================================================
+const DATA_DASAR = {
+  satker: "KRI BONTANG-907",
+  ttdKiri: {"aktif": true, "label": "Mengetahui,", "jabatan": "Komandan KRI Bontang-907", "nama": "Aspiono Torohula, M.Tr.Opsla.", "pangkatNrp": "Letkol Laut (P) NRP 18145/P"},
+  ttdKanan: {"aktif": true, "label": "Yang membuat,", "jabatan": "Padiv Minlog KRI Bontang-907", "nama": "Muhammad Hisham Kabbani, S.Tr.Han.", "pangkatNrp": "Lettu Laut (S) NRP 26776/P"},
+  seksi: {"1": ["Navigasi", "Komunikasi & Isyarat", "Elektronika", "Senjata", "RAS"], "2": ["Navigasi", "RAS", "Kargo & Muat", "Bahari"], "3": ["Kargo & Muat", "Motor Penggerak (MPK)", "Motor Bantu", "Kelistrikan"], "4": ["Administrasi", "Perbekalan", "Kesehatan", "Tata Boga"]},
+  personel: [
+    ["18145/P", "Aspiono Torohula, M.Tr.Opsla.", "Letkol", "P", "WAWATU", "1983-01-13", "Komandan", 0, ""],
+    ["19991/P", "Sugeng Subiaqto, S.S.T.Han., MM.", "Letkol", "T", "MADIUN", "1989-04-29", "Kadepsin", 3, ""],
+    ["21898/P", "Sultan Syah, S.Tr.Han., M.M.", "Kapten", "T", "JAKARTA", "1993-08-21", "Kadiv MB", 3, "Motor Bantu"],
+    ["22349/P", "Akbar Kurnia Wiriandhy, S.Tr.Han", "Kapten", "P", "SURABAYA", "1994-09-14", "Palaksa", 0, ""],
+    ["24522/P", "Godham Yudha Prawira, S.Tr.Han.", "Kapten", "P", "SEMARANG", "1996-07-31", "Kadiv Ras", 1, "RAS"],
+    ["23344/P", "Teguh Tri Wahono", "Lettu", "T", "PROBOLINGGO", "1983-10-19", "Padiv MB", 3, "Motor Bantu"],
+    ["24158/P", "Rustam Wahyudi", "Lettu", "P", "JAKARTA", "1984-02-13", "Padiv Nav", 2, "Navigasi"],
+    ["24244/P", "Eko Trimarjoko", "Lettu", "E", "TEGAL", "1986-06-04", "Kadiv Eka", 1, "Elektronika"],
+    ["26776/P", "Muhammad Hisham Kabbani, S.Tr.Han.", "Lettu", "S", "MADIUN", "2000-10-14", "Padiv Minlog", 4, "Administrasi"],
+    ["94720", "Iyus Jayusman", "Serka", "Ttu", "", "", "Jr Bayar", 4, "Administrasi"],
+    ["124185", "Bagus Aditya Purnawandika", "Sertu", "Rum", "SEI BELURU", "1999-07-09", "Bakes", 4, "Kesehatan"],
+    ["125565", "Satria Dwi Wibowo", "Sertu", "Saa", "KOTABUMI", "1998-08-14", "Juru Mer 20 mm KA 1", 1, "Senjata"],
+    ["103633", "Sudiyono", "Sertu", "Kom", "KENDAL", "1982-03-02", "Juru Kom 2", 1, "Komunikasi & Isyarat"],
+    ["130420", "Rizki Setiadi", "Sertu", "Bah", "", "", "Juru Kendali Kargo 2", 2, "Kargo & Muat"],
+    ["131214", "Sulthan Rifqi Rahmatullah", "Sertu", "Bah", "", "", "Juru Kendali Ras KI 1", 2, "RAS"],
+    ["131391", "Virgiawan Setianto", "Sertu", "Kom", "", "", "Juru Kom 1", 1, "Komunikasi & Isyarat"],
+    ["133771", "Miftahul Ulum", "Sertu", "Etk", "", "", "Montir Alnav (BKO GARNISUN)", 1, "Elektronika"],
+    ["95455", "Hendri Kusworo", "Serda", "Lis", "TEGAL", "1978-02-15", "Juru motor Lis 1", 3, "Kelistrikan"],
+    ["97496", "Carsim", "Serda", "Bah", "CIREBON", "1979-08-13", "Juru Kendali Ras Kanan 1", 2, "RAS"],
+    ["137404", "Rizki Syahputra", "Serda", "Bah", "BEKASI", "2003-03-17", "Juru Lier", 2, "Bahari"],
+    ["137524", "Muhammad Nanggroe Marcilando", "Serda", "Mes", "", "", "Juru MPK 2", 3, "Motor Penggerak (MPK)"],
+    ["137615", "Saiful Hilal Saputra", "Serda", "Lis", "TANJUNG KARANG", "2001-01-30", "Juru Generator 1", 3, "Kelistrikan"],
+    ["139062", "Dwika Akbar", "Serda", "Nav", "BATURAJA", "2002-02-02", "Juru Navigasi 1", 1, "Navigasi"],
+    ["139128", "Ahmad Fahrur Rozi", "Serda", "Saa", "BANGKALAN", "2002-08-14", "Juru Mer 20 MM Ki 1", 1, "Senjata"],
+    ["139486", "Ade Dwi Wibowo", "Serda", "Bek", "TULUNGAGUNG", "", "Babek/Badislam", 4, "Perbekalan"],
+    ["108434", "Supriadi", "Serda", "Mes", "NGANJUK", "1985-08-07", "Juru Pompa Avtur", 3, "Kargo & Muat"],
+    ["141598", "Rizki Amanda", "Serda", "Nav", "", "", "Juru Ploter 1", 1, "Navigasi"],
+    ["141624", "Satrio Wibowo", "Serda", "Bah", "TEBING TINGGI", "2004-04-21", "Juru Ploter 2", 2, "Navigasi"],
+    ["141739", "Ryan Juliansyah", "Serda", "Mes", "", "", "Juru MPK 1.1", 3, "Motor Penggerak (MPK)"],
+    ["141981", "Alfredo Syahputra Simare Mare", "Serda", "Ttg", "AEK KANOPAN", "2001-10-10", "Ka. Juru Masak", 4, "Tata Boga"],
+    ["141986", "Ikhwan Suwandi", "Serda", "Ttg", "JAKARTA", "2003-07-11", "Juru Pantry 1", 4, "Tata Boga"],
+    ["2524103030143111", "Kelvin Joswvan Malau Pasi", "Serda", "Mes", "", "", "Juru GD II Dan III (DIKPASKA)", 3, "Motor Bantu"],
+    ["CEK-NRP-33", "Angga Saputra", "Serda", "Mes", "", "", "Juru AC/Freshroom 1", 3, "Motor Bantu"],
+    ["CEK-NRP-34", "Rizky Prakosta", "Serda", "Bek", "", "", "Ur Komandemen 1", 4, "Administrasi"],
+    ["115547", "Andila", "Serda", "Lis", "CIREBON", "1988-04-17", "Juru MCR", 3, "Kelistrikan"],
+    ["2525103050145401", "Ibnu Hasbi", "Serda", "Lis", "TEPIAN BATANG", "2005-03-15", "Juru MSB", 3, "Kelistrikan"],
+    ["CEK-NRP-37", "Muhammad Iqbal Putra Armansyah", "Serda", "Esa", "", "", "Juru Montir Alkon", 1, "Elektronika"],
+    ["2526110040148543", "Andi Maulana Ramadhan", "Serda", "Bah", "SURABAYA", "2004-10-16", "Juru Kendali Kargo 1", 2, "Kargo & Muat"],
+    ["2526102070148599", "Muhammad Sayyid Adi Ar Roofi’u", "Serda", "Kom", "JAYAPURA", "2007-02-08", "Juru Kom 2", 1, "Komunikasi & Isyarat"],
+    ["99029", "Aa. Faturohman", "Kopka", "Mes", "CIREBON", "1979-06-05", "Juru MPK 1.2", 3, "Motor Penggerak (MPK)"],
+    ["111408", "Rudiro Subarkah", "Koptu", "Bah", "BANYUMAS", "1987-05-02", "Juru Gudang Bah 1", 2, "Bahari"],
+    ["113060", "Samsi Dhuka", "Koptu", "Mes", "", "", "Juru Muat Pompa 1", 3, "Kargo & Muat"],
+    ["115410", "Setyo Wahyu Nugroho", "Koptu", "Mer", "BANYUWANGI", "1989-05-12", "Juru Mer 20 mm KA 2", 1, "Senjata"],
+    ["115434", "Amil Mashuri", "Koptu", "Rdl", "NGANJUK", "1990-11-28", "Juru Mer 12,7 mm 1", 1, "Senjata"],
+    ["115568", "Danang Yuli Kristanto", "Koptu", "Lis", "SLEMAN", "1991-07-09", "Juru motor Lis 2", 3, "Kelistrikan"],
+    ["118893", "Imam Khafidin", "Kopda", "Lis", "", "", "Juru Motoris 1", 3, "Kelistrikan"],
+    ["123453", "Sigit Argo Setia Wibowo", "Klk", "Bah", "", "", "Jr Mekanik/Pneumatik Ras", 2, "RAS"],
+    ["132195", "Mohamad Khaerudin", "Kls", "Isy", "", "", "Juru Isyarat 1", 1, "Komunikasi & Isyarat"],
+    ["134212", "Jodhy Alfian", "Kls", "Nav", "PURBALINGGA", "2001-12-27", "Juru Nav 2", 1, "Navigasi"],
+    ["134660", "Rafi Syaputra", "Kls", "Ttu", "PADANG", "2001-12-22", "Ur Komandemen 2", 4, "Administrasi"],
+    ["134668", "Candra F. Junior", "Kls", "Bek", "JAKARTA", "2003-05-13", "Juru Bek 2", 4, "Perbekalan"],
+    ["135951", "Dedi Michael Parmonangan Siagian", "Kls", "Trb", "BUKIT HARAPAN", "2001-12-09", "Juru Mer 20 mm KI 2", 1, "Senjata"],
+    ["135887", "Sumber Jaya Nadap Dap", "Kls", "Mer", "", "", "Juru Gudang Amo 2", 1, "Senjata"],
+    ["135966", "Erik Setiawan", "Kls", "Tlg", "", "", "Juru Tlg", 1, "Komunikasi & Isyarat"],
+    ["136166", "Ferdi Akbar Maulana", "Kls", "Eta", "PADANG", "2001-02-19", "Juru Elektronika Ras", 1, "RAS"],
+    ["138555", "Mochamad Alif Fadhilah", "Kls", "Eta", "JAKARTA", "2003-05-13", "Montir Alkom", 1, "Elektronika"],
+    ["138678", "Miko Wahyudi", "Kls", "Bek", "SILAWAI TENGAH", "2001-09-25", "Caraka", 4, "Administrasi"],
+    ["138696", "Dedy Rafiandi Sulistiawan", "Kls", "Bek", "", "", "Juru Pantry 2", 4, "Tata Boga"],
+    ["139984", "Difahmi Hilmy Naufal Kasman", "Kls", "Bah", "", "", "Juru Kendali Ras 2", 2, "RAS"],
+    ["139989", "Hamdana", "Kls", "Bah", "", "", "Juru Selang Muat 1", 2, "Kargo & Muat"],
+    ["139990", "Nur Faizi", "Kls", "Bah", "", "", "Juru Sistem Cargo 1", 2, "Kargo & Muat"],
+    ["139999", "Erfian Dwi Rimansyah", "Kls", "Bah", "NGANJUK", "2001-10-31", "Juru Sistem Ras", 2, "RAS"],
+    ["140004", "Firdaus Romadhoni", "Kls", "Bah", "BANGKALAN", "2003-11-08", "Juru Selang Muat 2", 2, "Kargo & Muat"],
+    ["140007", "Doni Setiawan", "Kls", "Bah", "KUDUS", "2000-12-03", "Opr Jangkar", 2, "Bahari"],
+    ["140008", "Fito Andi Sudandi", "Kls", "Bah", "", "", "Juru Sistem Cargo 2", 2, "Kargo & Muat"],
+    ["140051", "Muhammad Ulil Albab", "Kls", "Mer", "GROBOGAN", "2003-01-02", "Juru Mer 12,7 KI", 1, "Senjata"],
+    ["140069", "Muhammad Yusuf Abdurrozak", "Kls", "Amo", "", "", "Juru Gudang Amo 1", 1, "Senjata"],
+    ["140283", "Vega Ridho Firmansyah", "Kls", "Lis", "", "", "Juru Generator 2", 3, "Kelistrikan"],
+    ["140480", "Tadius Minsen", "Kls", "Ttg", "OPURI", "2002-03-14", "Juru Masak 2", 4, "Tata Boga"],
+    ["140500", "Maulana Adi Saputra", "Kls", "Ttg", "", "", "Juru Masak 1", 4, "Tata Boga"],
+    ["2724103030143751", "Muhammad Wildan", "Kld", "Lis", "PANJANG", "2003-03-21", "Juru Generator 3", 3, "Kelistrikan"],
+    ["2725106030145895", "Muh Arib Salsabil", "Kld", "Nav", "PULAU MAKASAR", "2003-06-10", "Juru Mudi Pelabuhan", 1, "Navigasi"],
+    ["2725110030147241", "Aji Bayu Santiko", "Kld", "Mes", "SIDOARJO", "2003-10-01", "Juru Bantu MPK 2", 3, "Motor Penggerak (MPK)"],
+    ["CEK-NRP-74", "Sahal Ta’awin", "Kld", "Eta", "", "", "Montir Gyro", 1, "Elektronika"],
+    ["CEK-NRP-75", "Muhammad Difan Sentanu", "Kld", "Mes", "", "", "Juru AC/Fresh Room 2", 3, "Motor Bantu"],
+    ["2726107040149377", "Rezha Dwi Wicaksana", "Kld", "Bah", "SURABAYA", "2004-01-01", "Juru Sekoci 1", 2, "Bahari"],
+    ["2726109060149431", "Dimas Septian Nuriyanto", "Kld", "Isy", "PROBOLINGGO", "2006-09-28", "Juru Isy 2", 1, "Komunikasi & Isyarat"],
+    ["CEK-NRP-78", "Ahmad Nurridlo Almudzafar S.", "Kld", "Mes", "", "", "Juru MPK 2.2", 3, "Motor Penggerak (MPK)"],
+    ["2726105070150603", "Gibrael Edison Bawurung", "Kld", "Mes", "BAMBUNG", "2007-05-14", "Juru Bantu MPK 1", 3, "Motor Penggerak (MPK)"],
+  ],
+};

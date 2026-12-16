@@ -396,6 +396,108 @@ legend em{color:var(--no);font-style:normal}
 .login-card .logo{width:96px;height:96px;margin:0 auto 12px}
 .login-card h1{text-align:center;font-size:22px;letter-spacing:.05em}
 .login-card p.s{text-align:center;margin:4px 0 20px;color:var(--g-500);font-size:13px}
+/* ---------- akun guest, kegiatan berwarna, rentang tanggal ---------- */
+.login-hint{font-size:12px;color:var(--g-500);text-align:center;margin:14px 0 0;line-height:1.5}
+.login-switch{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px auto 0;color:var(--navy-700);font-weight:600}
+.login-mode{display:flex;align-items:center;justify-content:center;gap:6px;margin:-8px 0 14px;font-size:12px;font-weight:700;color:var(--navy-800);text-transform:uppercase;letter-spacing:.06em}
+#lk{font-size:17px;letter-spacing:.02em}
+.nav a.nav-lock{opacity:.5}
+.nav a.nav-lock .ic:last-child{margin-left:auto}
+.nav-admin{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;margin:12px 0 2px;border-radius:8px;border:1px dashed rgba(255,255,255,.25);background:none;color:#dbe5f2;font-weight:600;text-align:left}
+.nav-admin:hover{background:rgba(255,255,255,.07);color:#fff}
+.bottomnav a.nav-lock{opacity:.45}
+.bell{position:relative}
+.bell b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;line-height:18px;text-align:center}
+.kt-set{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.kt{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.kt-lg{width:14px;height:14px;margin-right:8px;vertical-align:1px}
+.c-pnama .pg{display:block;color:var(--g-500)}
+.kode{display:block;margin-top:2px;font-size:11.5px;color:var(--navy-700);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.kode-x{color:var(--warn);font-family:inherit;display:flex;align-items:center;gap:4px}
+.kode-box>div{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.kode-box code{background:var(--navy-50);border:1px solid var(--navy-100);border-radius:6px;padding:2px 8px;font-size:13px;color:var(--navy-800)}
+.kode-box>span{font-size:13px;font-weight:600;color:var(--g-700)}
+.mandiri{color:var(--navy-700);font-weight:600}
+.cek{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.cek input{width:18px;height:18px;margin:0;accent-color:var(--navy-700)}
+.rentang{border:1px solid var(--g-200);border-radius:8px;padding:10px 12px 12px;margin:0;display:grid;gap:10px}
+.rentang legend{padding:0 4px}
+.rg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rg-jml{font-weight:600;color:var(--navy-800)}
+.rg-jml.err{color:var(--no)}
+/* absen saya */
+.saya-hari{display:grid;gap:14px;margin-bottom:14px}
+.saya-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.saya-top h2{margin:2px 0 0;font-size:18px}
+.saya-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.saya-btns button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 10px;border-radius:12px;border:2px solid;font-size:13px;cursor:pointer}
+.saya-btns button .ic{width:30px;height:30px}
+.saya-btns button b{font-size:18px;letter-spacing:.04em}
+.saya-h{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok)}
+.saya-h:hover{border-color:var(--ok)}
+.saya-t{background:var(--no-bg);border-color:var(--no-bd);color:var(--no)}
+.saya-t:hover{border-color:var(--no)}
+.saya-note{margin:0;font-size:12px;display:flex;align-items:center;gap:6px}
+.saya-next{display:flex;gap:8px;flex-wrap:wrap}
+.saya-lain{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.saya-lain h2{margin:0 0 4px;font-size:16px}
+.saya-lain p{margin:0;font-size:13px;max-width:560px}
+.sl-sub{padding:10px 16px 4px;font-size:11px;font-weight:700;color:var(--g-500);text-transform:uppercase;letter-spacing:.06em}
+.saya-list{list-style:none;margin:0;padding:0}
+.saya-list li{display:grid;grid-template-columns:200px auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:9px 16px;border-top:1px solid var(--g-100);font-size:13px}
+.sl-ket{min-width:0;overflow-wrap:anywhere}
+/* kegiatan */
+.keg-bar .field.grow{flex:1;min-width:220px;width:auto}
+.keg-filter{flex:none}
+.keg-grp{margin:0 0 18px}
+.keg-grp h3{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:12px;font-weight:700;color:var(--g-700);text-transform:uppercase;letter-spacing:.06em}
+.keg-grp h3 i{width:10px;height:10px;border-radius:50%}
+.keg-grp h3 span{background:var(--g-100);color:var(--g-700);border-radius:99px;padding:1px 8px;font-size:11px}
+.keg-kosong{padding:12px 14px;border:1px dashed var(--g-300);border-radius:var(--r);color:var(--g-500);font-size:13px;background:#fff}
+.keg{grid-template-columns:132px minmax(0,1fr) auto;border-left:6px solid var(--kc,var(--navy-700))}
+.keg-jam{display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.keg-jam b{color:var(--g-900);font-size:14px}
+.keg-jam small{color:var(--g-500)}
+.keg-selesai{background:#fffafa}
+.keg-selesai .keg-main b{color:var(--g-700)}
+.keg-head{border-top:6px solid var(--kc,var(--navy-700))}
+.keg-head h1{display:flex;align-items:center;margin-bottom:6px}
+.notice.no-bg{background:var(--no-bg);border-color:var(--no-bd);color:var(--no)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.swatches label{cursor:pointer}
+.swatches input{position:absolute;opacity:0;pointer-events:none}
+.swatches i{display:block;width:32px;height:32px;border-radius:8px;background:var(--sw);border:3px solid #fff;box-shadow:0 0 0 1px var(--g-300)}
+.swatches input:checked+i{box-shadow:0 0 0 2px var(--g-900)}
+.swatches input:focus-visible+i{outline:2px solid var(--navy-700);outline-offset:2px}
+fieldset.field{border:0;padding:0;margin:0;min-width:0}
+fieldset.field legend{font-size:13px;font-weight:600;color:var(--g-700);padding:0}
+.keg-orang{margin-bottom:16px}
+.ko-list{list-style:none;margin:0;padding:0}
+.ko-list li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px 14px;padding:10px 16px;border-top:1px solid var(--g-100);align-items:center}
+.ko-nama b{font-size:14px}
+.ko-nama small{display:block}
+.ko-keg{display:flex;flex-wrap:wrap;gap:6px}
+.ko-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--g-200);background:#fff;border-radius:99px;padding:4px 10px 4px 6px;font-size:12px;font-weight:600;color:var(--g-900);max-width:100%}
+.ko-chip i{width:11px;height:11px;border-radius:3px;background:var(--kc);flex:none}
+.ko-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ko-chip small{color:var(--g-500);font-weight:500}
+.ko-chip:hover{border-color:var(--kc)}
+.notif-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.notif-list button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--g-200);border-radius:8px;padding:10px 12px}
+.notif-list button.baru{border-color:var(--no-bd);background:var(--no-bg)}
+.notif-list button>span:not(.chip){flex:1;min-width:0}
+.notif-list b,.notif-list small{display:block}
+@media (max-width:600px){
+  .saya-list li{grid-template-columns:minmax(0,1fr) auto;padding:9px 12px}
+  .saya-list li .sl-ket:empty{display:none}
+  .rg-row{grid-template-columns:1fr}
+  .keg-bar{flex-direction:column;align-items:stretch}
+  .keg-filter{display:flex}.keg-filter button{flex:1;padding:0 6px;font-size:12.5px}
+  .ko-list li{grid-template-columns:1fr;padding:10px 12px}
+  .keg-jam{flex-direction:row;gap:8px;align-items:baseline;white-space:nowrap}
+  .saya-list li .sl-ket{grid-column:1}.saya-list li small{grid-column:2;text-align:right}
+  .saya-btns button{padding:18px 8px}
+}
 </style>
 </head>
 <body>
@@ -458,20 +560,25 @@ const PANGKAT = ['Kolonel', 'Letkol', 'Mayor', 'Kapten', 'Lettu', 'Letda', 'Pelt
 const PERWIRA = new Set(PANGKAT.slice(0, 6));
 const rankIdx = p => { const i = PANGKAT.indexOf(p); return i < 0 ? 99 : i; };
 const fmtPangkat = p => !p ? '-' : p.pangkat === 'PNS' ? `PNS ${p.korps || ''}`.trim() : PERWIRA.has(p.pangkat) ? `${p.pangkat} Laut (${p.korps})` : `${p.pangkat} ${p.korps || ''}`.trim();
-const ROLES = { admin: 'Administrator', operator: 'Operator', pimpinan: 'Pimpinan' };
+const ROLES = { admin: 'Administrator', guest: 'Personel (guest)', operator: 'Operator (tidak berlaku)', pimpinan: 'Pimpinan (tidak berlaku)' };
+const KODE_AWAL = '907';
+const KEG_WARNA = ['#1d4ed8', '#0d9488', '#16a34a', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#475569'];
+const KEG_MERAH = '#dc2626';
+const RENTANG_MAKS = 186;
 /** status personel: keduanya tetap diabsen */
 const STATUS_P = [['TD', 'Tidur Dalam'], ['TL', 'Tidur Luar']];
 const ST_LABEL = Object.fromEntries(STATUS_P);
 const stChip = st => `<span class="chip ${st === 'TL' ? 'warn' : 'navy'}" title="${ST_LABEL[st] || ''}">${h(st)}</span>`;
 const MENU = [
-  { k: 'dashboard', l: 'Dashboard', ic: 'grid', roles: ['admin', 'operator', 'pimpinan'] },
-  { k: 'absensi', l: 'Absensi Personel', s: 'Absensi', ic: 'clip', roles: ['admin', 'operator'] },
-  { k: 'personel', l: 'Data Personel', s: 'Personel', ic: 'users', roles: ['admin', 'operator'] },
-  { k: 'rekap', l: 'Rekapitulasi', s: 'Rekap', ic: 'table', roles: ['admin', 'operator', 'pimpinan'] },
-  { k: 'kegiatan', l: 'Kegiatan', ic: 'cal', roles: ['admin', 'operator', 'pimpinan'] },
-  { k: 'laporan', l: 'Laporan', ic: 'file', roles: ['admin', 'pimpinan'] },
-  { k: 'pengguna', l: 'Akun Pengguna', s: 'Pengguna', ic: 'shield', roles: ['admin'] },
-  { k: 'riwayat', l: 'Riwayat & Audit', s: 'Riwayat', ic: 'history', roles: ['admin', 'pimpinan'] },
+  { k: 'saya', l: 'Absen Saya', s: 'Absen Saya', ic: 'check', roles: ['guest'] },
+  { k: 'dashboard', l: 'Dashboard', ic: 'grid', roles: ['admin', 'guest'] },
+  { k: 'absensi', l: 'Absensi Personel', s: 'Absensi', ic: 'clip', roles: ['admin', 'guest'] },
+  { k: 'kegiatan', l: 'Kegiatan', ic: 'cal', roles: ['admin', 'guest'] },
+  { k: 'personel', l: 'Data Personel', s: 'Personel', ic: 'users', roles: ['admin', 'guest'] },
+  { k: 'rekap', l: 'Rekapitulasi', s: 'Rekap', ic: 'table', roles: ['admin', 'guest'] },
+  { k: 'laporan', l: 'Laporan', ic: 'file', roles: ['admin'] },
+  { k: 'pengguna', l: 'Akun Administrator', s: 'Akun', ic: 'shield', roles: ['admin'] },
+  { k: 'riwayat', l: 'Riwayat & Audit', s: 'Riwayat', ic: 'history', roles: ['admin'] },
   { k: 'pengaturan', l: 'Pengaturan', ic: 'sliders', roles: ['admin'] },
 ];
 
@@ -511,6 +618,9 @@ const IC = {
   chevL: '<path d="m15 18-6-6 6-6"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
   userPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
 };
 const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 
@@ -542,7 +652,7 @@ function kirimFetch(fn, kirim) {
 }
 /** Panggil fungsi server (Code.gs). Pesan "SESI:" dari server mengembalikan ke halaman login. */
 function api(fn, ...args) {
-  const kirim = fn === 'login' ? args : [token, ...args];
+  const kirim = fn === 'login' || fn === 'loginTamu' ? args : [token, ...args];
   setBusy(1);
   const p = diGAS()
     ? new Promise((resolve, reject) => { google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...kirim); })
@@ -555,7 +665,11 @@ function api(fn, ...args) {
   });
 }
 function endSession(msg) { const had = !!me; token = null; me = null; store.del(TKEY); loaded.clear(); closeModal(); render(); if (had) toast(msg || 'Sesi berakhir. Silakan login kembali.', 'err'); }
-function applyAwal(r) { me = r.me; ['settings', 'departments', 'sections', 'personnel'].forEach(k => { db[k] = r[k]; }); db.users = r.users || []; db.details = {}; db.sessions = {}; loaded.clear(); }
+function applyAwal(r) {
+  me = r.me; me.sudahAbsen = me.role !== 'guest' || !!r.sudahAbsen;
+  ['settings', 'departments', 'sections', 'personnel'].forEach(k => { db[k] = r[k]; });
+  db.users = r.users || []; db.kegiatan = r.kegiatan || []; db.saya = r.catatanSaya || []; db.details = {}; db.sessions = {}; loaded.clear();
+}
 function boot() { booting = true; api('muatAwal').then(r => { booting = false; applyAwal(r); render(); }).catch(() => { booting = false; token = null; store.del(TKEY); render(); }); }
 function persist() { }   // data disimpan di Google Sheet oleh server
 function log() { }       // log dicatat oleh server
@@ -575,14 +689,14 @@ function needKey(route) {
   if (route === 'absensi') return `att|${ui.absDate}|${ui.absDate}`;
   if (route === 'rekap') { const r = rekapRange(); return `att|${r.mulai}|${r.selesai}`; }
   if (route === 'laporan') { const f = lapFilter(); return `att|${f.mulai}|${f.selesai}`; }
-  if (route === 'kegiatan') return `keg|${ui.kegDate}|${ui.kegDate}`;
+  if (route === 'kegiatan' || route === 'personel') return 'keg|semua|semua';
   return null;
 }
 function fetchFor(k) {
   const [kind, a, b] = k.split('|');
-  if (kind === 'keg') return api('muatKegiatan', a).then(r => { db.kegiatan = db.kegiatan.filter(x => x.tgl !== r.tgl).concat(r.kegiatan); });
+  if (kind === 'keg') return api('muatKegiatan').then(r => { db.kegiatan = r.kegiatan; });
   const p = fetchRange(a, b);
-  return kind === 'dash' ? Promise.all([p, api('muatLog', 7).then(r => { db.logs = r; })]) : p;
+  return kind === 'dash' && isAdmin() ? Promise.all([p, api('muatLog', 7).then(r => { db.logs = r; })]) : p;
 }
 /** pastikan data rute tersedia, lalu jalankan fn (pembaruan sebagian halaman) */
 function withData(route, fn) {
@@ -590,7 +704,7 @@ function withData(route, fn) {
   if (!k || loaded.has(k)) return fn();
   fetchFor(k).then(() => { loaded.add(k); fn(); }).catch(e => toast(e.message, 'err'));
 }
-const curRoute = () => { const r = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('?')[0]; return can(r) ? r : 'dashboard'; };
+const curRoute = () => pilihRute((location.hash.replace(/^#\/?/, '') || 'dashboard').split('?')[0]);
 
 // ---------- akses data ----------
 const dept = id => db.departments.find(d => d.id === id);
@@ -618,6 +732,55 @@ function deptStats(date, deptId) {
   return c;
 }
 const can = k => !!me && MENU.find(m => m.k === k)?.roles.includes(me.role);
+const isAdmin = () => me?.role === 'admin';
+const isGuest = () => me?.role === 'guest';
+/** guest wajib absen hari ini sebelum membuka menu lain (Unsur Pimpinan tidak diabsen) */
+const terkunci = () => isGuest() && !!me.deptId && !me.sudahAbsen;
+function pilihRute(r) {
+  if (terkunci()) return 'saya';
+  return can(r) ? r : isGuest() ? 'saya' : 'dashboard';
+}
+// ---------- kode absen guest: 907 + satu kata dari nama (atau nama panggilan) ----------
+const kataNama = nama => String(nama || '').split(',')[0].split(/\s+/).map(w => w.replace(/[^A-Za-z]/g, '').toLowerCase()).filter(w => w.length >= 2);
+function kataPersonel(p) { const ws = kataNama(p.nama), pg = String(p.panggilan || '').replace(/[^A-Za-z]/g, '').toLowerCase(); if (pg.length >= 2 && !ws.includes(pg)) ws.push(pg); return ws; }
+function indeksKode(list) { const m = {}; (list || db.personnel).forEach(p => kataPersonel(p).forEach(w => { (m[w] = m[w] || new Set()).add(p.id); })); return m; }
+function kodeDari(p, idx) { idx = idx || indeksKode(); return kataPersonel(p).filter(w => idx[w]?.size === 1).map(w => KODE_AWAL + w); }
+/** "907 Rozi" → { p } atau { err } */
+function cariKode(kode) {
+  const raw = String(kode || '').toLowerCase().replace(/\s+/g, '');
+  if (!raw.startsWith(KODE_AWAL)) return { err: 'Kode absen diawali 907, contoh: 907rozi.' };
+  const w = raw.slice(KODE_AWAL.length).replace(/[^a-z]/g, '');
+  if (w.length < 2) return { err: 'Tulis 907 lalu satu kata dari nama Anda, contoh: 907rozi.' };
+  const hit = [...(indeksKode()[w] || [])];
+  if (!hit.length) return { err: 'Kode tidak dikenal. Gunakan 907 + satu kata dari nama Anda.' };
+  if (hit.length > 1) return { err: `Kata "${w}" dipakai ${hit.length} personel. Gunakan kata lain dari nama Anda.` };
+  return { p: db.personnel.find(x => x.id === hit[0]) };
+}
+// ---------- tanggal & rentang ----------
+function tglRentang(dari, sampai, lewati) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dari || '') || !/^\d{4}-\d{2}-\d{2}$/.test(sampai || '')) return { err: 'Isi tanggal dari dan sampai.' };
+  if (sampai < dari) return { err: 'Tanggal "sampai" tidak boleh lebih awal dari tanggal "dari".' };
+  const out = [];
+  for (let t = dari, i = 0; t <= sampai; t = addDays(t, 1), i++) {
+    if (i >= RENTANG_MAKS) return { err: `Rentang maksimal ${RENTANG_MAKS} hari per pengisian.` };
+    const hr = parseISO(t).getDay();
+    if (lewati && (hr === 0 || hr === 6)) continue;
+    out.push(t);
+  }
+  return out.length ? { tgls: out } : { err: 'Tidak ada tanggal dalam rentang yang dipilih.' };
+}
+const fmtRentang = (a, b) => a === b ? fmtTglHari(a) : `${fmtTgl(a)} s.d. ${fmtTgl(b)}`;
+// ---------- status & warna kegiatan ----------
+const kegAkhir = k => k.tglAkhir || k.tgl;
+const kegStatus = k => k.done || kegAkhir(k) < todayStr() ? 'selesai' : k.tgl > todayStr() ? 'datang' : 'jalan';
+const kegWarna = k => kegStatus(k) === 'selesai' ? KEG_MERAH : (KEG_WARNA.includes(k.warna) ? k.warna : KEG_WARNA[0]);
+const KEG_ST = { jalan: ['Sedang berjalan', 'ok'], datang: ['Akan datang', 'navy'], selesai: ['Selesai', 'no'] };
+/** kotak kecil warna kegiatan (berjalan & akan datang) yang diikuti personel */
+function kegTanda(pid) {
+  const ks = (db.kegiatan || []).filter(k => k.peserta.includes(pid) && kegStatus(k) !== 'selesai').sort((a, b) => a.tgl.localeCompare(b.tgl));
+  if (!ks.length) return '';
+  return `<span class="kt-set">${ks.map(k => `<i class="kt" style="background:${kegWarna(k)}" title="${h(k.nama)} · ${h(fmtRentang(k.tgl, kegAkhir(k)))}"></i>`).join('')}</span>`;
+}
 
 // ---------- UI state ----------
 const ui = {
@@ -632,14 +795,19 @@ let modalOk = null;
 
 // ---------- shell ----------
 function shell(route, content) {
+  const kunci = terkunci();
   const items = MENU.filter(m => m.roles.includes(me.role));
-  const bottom = items.slice(0, 5);
+  const bottom = items.slice(0, 5), nBell = notifBaru().length;
+  const navItem = m => kunci && m.k !== 'saya'
+    ? `<a href="#saya" class="nav-lock" title="Absen dulu hari ini">${icon(m.ic)}<span>${m.l}</span>${icon('lock', 'sm')}</a>`
+    : `<a href="#${m.k}" class="${m.k === route ? 'on' : ''}">${icon(m.ic)}<span>${m.l}</span></a>`;
   return `
   <aside class="sidebar" aria-label="Navigasi utama">
     <div class="brand"><span class="logo" role="img" aria-label="Logo KRI Bontang-907"></span><div><b>E-ABSENSI</b></div></div>
     <div class="satker">${h(db.settings.namaSatker)}</div>
-    <nav class="nav">${items.map(m => `<a href="#${m.k}" class="${m.k === route ? 'on' : ''}">${icon(m.ic)}<span>${m.l}</span></a>`).join('')}</nav>
-    <div class="userbox"><div class="avatar">${h(initials(me.nama))}</div><div class="uinfo"><b>${h(me.nama)}</b><small>${ROLES[me.role]}${me.deptId ? ' · ' + h(deptName(me.deptId)) : ''}</small></div>
+    <nav class="nav">${items.map(navItem).join('')}
+      ${isGuest() ? `<button class="nav-admin" data-act="modeAdmin">${icon('shield')}<span>Mode Administrator</span></button>` : ''}</nav>
+    <div class="userbox"><div class="avatar">${h(initials(me.nama))}</div><div class="uinfo"><b>${h(me.nama)}</b><small>${isGuest() ? (me.deptId ? h(deptName(me.deptId)) : PIMPINAN) + ' · lihat saja' : ROLES[me.role]}</small></div>
       <button data-act="logout" title="Keluar" aria-label="Keluar">${icon('logout', 'sm')}</button></div>
   </aside>
   <div class="backdrop" data-act="closeDrawer"></div>
@@ -648,12 +816,13 @@ function shell(route, content) {
       <button class="icon-btn only-m" data-act="openDrawer" aria-label="Buka menu">${icon('menu')}</button>
       <div class="tb-title">${h(MENU.find(m => m.k === route)?.l || '')}</div>
       <div class="tb-clock">${icon('clock', 'sm')}<span class="js-clock"></span></div>
+      ${kunci ? '' : `<button class="icon-btn bell" data-act="notif" aria-label="Notifikasi kegiatan selesai${nBell ? ` (${nBell} baru)` : ''}" title="Kegiatan selesai">${icon('bell', 'sm')}${nBell ? `<b>${nBell > 9 ? '9+' : nBell}</b>` : ''}</button>`}
       <button class="icon-btn only-m" data-act="logout" aria-label="Keluar">${icon('logout', 'sm')}</button>
     </header>
     <main class="content" id="page">${content}</main>
   </div>
   <nav class="bottomnav" aria-label="Navigasi cepat">
-    ${bottom.map(m => `<a href="#${m.k}" class="${m.k === route ? 'on' : ''}">${icon(m.ic)}<span>${m.s || m.l}</span></a>`).join('')}
+    ${bottom.map(m => `<a href="#${kunci ? 'saya' : m.k}" class="${m.k === route ? 'on' : ''} ${kunci && m.k !== 'saya' ? 'nav-lock' : ''}">${icon(m.ic)}<span>${m.s || m.l}</span></a>`).join('')}
     <button data-act="openDrawer">${icon('menu')}<span>Menu</span></button>
   </nav>`;
 }
@@ -666,7 +835,8 @@ function render() {
     else app.innerHTML = pageLogin();
     return;
   }
-  const route = curRoute(), k = needKey(route);
+  const want = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('?')[0], route = curRoute(), k = needKey(route);
+  if (route !== want) history.replaceState(null, '', '#' + route);
   if (k && !loaded.has(k)) {
     app.innerHTML = shell(route, `<div class="empty">Memuat data dari Google Sheets…</div>`);
     tickClock();
@@ -712,17 +882,26 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal-
 // LOGIN
 // =====================================================================
 function pageLogin() {
+  const adm = !!ui.loginAdmin;
   return `<div class="login"><div class="login-card">
     <span class="logo" role="img" aria-label="Logo KRI Bontang-907"></span>
     <h1>E-ABSENSI</h1>
     <p class="s">Sistem Informasi Administrasi Kehadiran Personel</p>
+    ${adm ? `<div class="login-mode">${icon('shield', 'sm')}Mode Administrator</div>
     <form data-sub="login" class="grid" autocomplete="on">
-      <label class="field"><span>Username</span><input name="u" id="lu" required autocomplete="username"></label>
+      <label class="field"><span>Username</span><input name="u" id="lu" required autocomplete="username" autocapitalize="none"></label>
       <label class="field"><span>Password</span><input name="p" id="lp" type="password" required autocomplete="current-password"></label>
       <div class="form-err" id="lerr"></div>
-      <button class="btn btn-primary" type="submit">Masuk</button>
+      <button class="btn btn-primary" type="submit">Masuk sebagai administrator</button>
     </form>
-    <p class="muted" style="font-size:12px;text-align:center;margin:16px 0 0">Data tersimpan di Google Sheets satuan. Hubungi administrator untuk akun.</p>
+    <button class="btn-link login-switch" data-act="loginMode">${icon('chevL', 'sm')}Kembali ke absen personel</button>`
+    : `<form data-sub="tamu" class="grid" autocomplete="off">
+      <label class="field"><span>Kode absen</span><input name="k" id="lk" required autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="contoh: 907rozi"></label>
+      <div class="form-err" id="lerr"></div>
+      <button class="btn btn-primary" type="submit">Masuk &amp; absen</button>
+    </form>
+    <p class="login-hint">Kode = <b>907</b> + salah satu kata dari nama Anda, tanpa kata sandi. Bila kata itu juga ada di nama personel lain, pakai kata lain dari nama Anda.</p>
+    <button class="btn-link login-switch" data-act="loginMode">${icon('shield', 'sm')}Mode Administrator</button>`}
   </div></div>`;
 }
 
@@ -741,7 +920,7 @@ function pageDashboard() {
   return `
   <div class="page-head">
     <div><h1>Dashboard Kehadiran</h1><p class="dash-date">Data: <b>${fmtTglHari(date)}</b>${date === todayStr() ? ' · hari ini' : ''}</p><p style="margin:2px 0 0;font-size:13px;display:flex;gap:6px;align-items:center">${icon('clock', 'sm')}<span>Waktu sistem: <span class="js-clock"></span></span></p></div>
-    <label class="field" style="width:180px"><span>Tanggal</span><input type="date" value="${date}" max="${todayStr()}" data-ch="dashDate"></label>
+    <label class="field" style="width:180px"><span>Tanggal</span><input type="date" value="${date}" data-ch="dashDate"></label>
   </div>
   <section class="stats" aria-label="Rekap keseluruhan">
     <div class="card stat"><div class="lbl"><span class="sw navy"></span>Total Personel Diabsen</div><div class="val">${tot.total}</div><small>4 departemen · ${db.personnel.filter(p => !p.deptId).length} unsur pimpinan tidak diabsen</small></div>
@@ -768,11 +947,11 @@ function pageDashboard() {
       </div>
       ${stackbar(c)}
       <small>Kehadiran ${pct(c.hadir, c.total)}%${c.tidak ? ` · ${ALASAN.filter(([k]) => c[k]).map(([k, l]) => `${l} ${c[k]}`).join(', ')}` : ''}</small>
-      ${canAbs ? `<button class="btn btn-sm" data-act="goAbs" data-dept="${d.id}" data-date="${date}">${icon('clip', 'sm')}Buka absensi</button>` : ''}
+      ${canAbs ? `<button class="btn btn-sm" data-act="goAbs" data-dept="${d.id}" data-date="${date}">${icon('clip', 'sm')}${isAdmin() ? 'Buka absensi' : 'Lihat absensi'}</button>` : ''}
     </div>`).join('')}
   </section>
 
-  <div style="margin-top:14px">
+  <div style="margin-top:14px;${isAdmin() ? '' : 'display:none'}">
     <section class="card">
       <div class="card-head"><h2>Aktivitas operator</h2>${can('riwayat') ? '<a href="#riwayat" class="btn btn-sm btn-ghost">Semua</a>' : ''}</div>
       <ul class="feed">${db.logs.slice(0, 7).map(l => `<li><span class="when">${fmtWaktu(l.at).slice(0, 5)} ${fmtJam(l.at)}</span><span><b>${h(l.user)}</b> — ${h(l.aksi)}<br><small>${h(l.detail)}</small></span></li>`).join('') || '<li class="empty">Belum ada aktivitas</li>'}</ul>
@@ -799,14 +978,14 @@ function stackbar(c) {
 // =====================================================================
 // ABSENSI PERSONEL (fitur utama)
 // =====================================================================
-const canWriteDept = id => me && (me.role === 'admin' || (me.role === 'operator' && (!me.deptId || me.deptId === id)));
-const canEditAbs = () => canWriteDept(ui.absDept) && ui.absDate <= todayStr();
+const canWriteDept = id => !!me && me.role === 'admin';
+const canEditAbs = () => canWriteDept(ui.absDept);
 function pageAbsensi() {
   if (me.deptId && !ui._absInit) { ui.absDept = me.deptId; ui._absInit = true; }
   return `
-  <div class="page-head"><div><h1>ABSENSI PERSONEL</h1><p class="muted">Pilih departemen, lalu tetapkan status setiap personel. Status HADIR tersimpan langsung.</p></div><button class="btn btn-sm" data-act="absReload">${icon('history', 'sm')}Perbarui data</button></div>
+  <div class="page-head"><div><h1>ABSENSI PERSONEL</h1><p class="muted">${isAdmin() ? 'Pilih departemen, lalu tetapkan status setiap personel. Status HADIR tersimpan langsung. Semua tanggal dapat diisi, termasuk tanggal yang akan datang.' : 'Mode lihat. Absen diri Anda dilakukan di menu Absen Saya.'}</p></div><button class="btn btn-sm" data-act="absReload">${icon('history', 'sm')}Perbarui data</button></div>
   <div class="card toolbar">
-    <label class="field"><span>Tanggal absensi</span><input type="date" value="${ui.absDate}" max="${todayStr()}" data-ch="absDate"></label>
+    <label class="field"><span>Tanggal absensi</span><input type="date" value="${ui.absDate}" data-ch="absDate"></label>
     <label class="field grow"><span>Cari nama / NRP</span><div class="input-icon">${icon('search', 'sm')}<input type="search" placeholder="Ketik nama personel…" value="${h(ui.absSearch)}" data-in="absSearch"></div></label>
     <label class="field"><span>Filter pangkat</span><select data-ch="absPangkat"><option value="">Semua pangkat</option>${PANGKAT.map(p => `<option ${ui.absPangkat === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
   </div>
@@ -817,7 +996,7 @@ function absTabs() {
   return db.departments.map(d => {
     const c = deptStats(ui.absDate, d.id), done = c.total - c.belum, on = d.id === ui.absDept;
     return `<button class="tab ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-act="absDept" data-id="${d.id}">
-      <b>${h(d.nama)}${canWriteDept(d.id) ? '' : ' ' + icon('lock', 'sm')}</b><small>${done}/${c.total} diabsen</small><span class="bar"><i style="width:${c.total ? done / c.total * 100 : 0}%"></i></span></button>`;
+      <b>${h(d.nama)}${canWriteDept(d.id) || isGuest() ? '' : ' ' + icon('lock', 'sm')}</b><small>${done}/${c.total} diabsen</small><span class="bar"><i style="width:${c.total ? done / c.total * 100 : 0}%"></i></span></button>`;
   }).join('');
 }
 function absFiltered(all) {
@@ -834,8 +1013,7 @@ function absBody() {
   const bulk = ui.absBulk, nSel = ui.absSel.size, allSel = shown.length > 0 && shown.every(x => ui.absSel.has(x.p.id));
   const edit = canEditAbs(), fin = s?.status === 'final';
   let notice = '';
-  if (date > todayStr()) notice = `<div class="notice warn">${icon('alert', 'sm')}Tidak dapat mengisi absensi untuk tanggal yang akan datang.</div>`;
-  else if (!canWriteDept(dp.id)) notice = `<div class="notice info">${icon('lock', 'sm')}Anda hanya dapat melihat ${h(dp.nama)}. Akun Anda berwenang mengabsen ${h(deptName(me.deptId))}.</div>`;
+  if (isGuest()) notice = `<div class="notice info">${icon('lock', 'sm')}<span>Mode lihat. Absen diri Anda di menu <a href="#saya"><b>Absen Saya</b></a>; perubahan data absensi dilakukan oleh administrator.</span></div>`;
   else if (fin) notice = `<div class="notice ok">${icon('lock', 'sm')}<span>Absensi ${h(dp.nama)} sudah disimpan final oleh <b>${h(s.by)}</b> pukul ${fmtJam(s.at)}. Perubahan status tetap dapat dilakukan dengan <b>catatan perubahan</b> wajib.</span></div>`;
   const ctr = (k, l, sw, n) => `<button class="counter ${ui.absView === k ? 'sel' : ''}" data-act="absView" data-v="${k}"><span>${sw ? `<i class="sw ${sw}"></i>` : ''}${l}</span><b>${n}</b></button>`;
   return `
@@ -849,6 +1027,7 @@ function absBody() {
     </div>` : ''}
     ${edit && bulk ? `<div class="notice info">${icon('info', 'sm')}Centang beberapa personel, lalu pilih HADIR atau TIDAK HADIR di bilah bawah. Status yang sama diterapkan ke semua personel terpilih.</div>` : ''}
     ${notice}
+    ${edit && date > todayStr() ? `<div class="notice info">${icon('info', 'sm')}<span>Tanggal yang akan datang. Isi untuk personel yang sudah diketahui tidak hadir (cuti, dinas luar, DIK, dll.).</span></div>` : ''}
   </section>
   <section class="card plist" aria-label="Daftar personel ${h(dp.nama)}">
     <div class="plist-head"><div>No</div><div>Pangkat</div><div>Nama Personel</div><div>Status</div><div style="text-align:right">Aksi</div></div>
@@ -876,13 +1055,13 @@ function absRow({ p, rec, no }, edit) {
   return `<div class="prow ${cls}">
     <div class="c-no">${ui.absBulk && edit ? `<input type="checkbox" class="pick" data-act="absPick" data-pid="${p.id}" ${ui.absSel.has(p.id) ? 'checked' : ''} aria-label="Pilih ${h(p.nama)}">` : no}</div>
     <div class="c-pkt">${h(fmtPangkat(p))}</div>
-    <div class="c-nama"><b>${h(p.nama)}</b><small><span class="m-pkt">${h(fmtPangkat(p))} · </span>NRP ${h(p.nrp)}</small>
+    <div class="c-nama"><b>${h(p.nama)}</b><small><span class="m-pkt">${h(fmtPangkat(p))}${p.nrp ? ' · ' : ''}</span>${p.nrp ? 'NRP ' + h(p.nrp) : ''}${rec && isAdmin() && / \(mandiri\)$/.test(rec.by || '') ? ' · <span class="mandiri">absen mandiri</span>' : ''}</small>
       ${rec?.status === 'TIDAK_HADIR' ? `<div class="reason"><b>${AL[rec.alasan]}</b><q>${h(rec.ket)}</q></div>` : ''}</div>
     <div class="c-st">${statusChip(rec)}</div>
-    <div class="c-act">
+    <div class="c-act">${isGuest() ? '' : `
       <button class="att h ${rec?.status === 'HADIR' ? 'on' : ''}" data-act="setHadir" data-pid="${p.id}" ${dis} aria-pressed="${rec?.status === 'HADIR'}">${icon('check', 'sm')}HADIR</button>
       <button class="att t ${rec?.status === 'TIDAK_HADIR' ? 'on' : ''}" data-act="setTidak" data-pid="${p.id}" ${dis} aria-pressed="${rec?.status === 'TIDAK_HADIR'}">${icon('x', 'sm')}TIDAK HADIR</button>
-      <button class="icon-btn" data-act="absHist" data-pid="${p.id}" title="Riwayat perubahan" aria-label="Riwayat perubahan ${h(p.nama)}" style="${hasHist ? 'color:var(--navy-700);border-color:var(--navy-300)' : ''}">${icon('history', 'sm')}</button>
+      <button class="icon-btn" data-act="absHist" data-pid="${p.id}" title="Riwayat perubahan" aria-label="Riwayat perubahan ${h(p.nama)}" style="${hasHist ? 'color:var(--navy-700);border-color:var(--navy-300)' : ''}">${icon('history', 'sm')}</button>`}
     </div>
   </div>`;
 }
@@ -929,13 +1108,14 @@ async function applyBulk(ids, next, note) {
   } catch (e) { setErr(e.message); toast(e.message, 'err'); return false; }
 }
 function needNote(pid) { const s = db.sessions[`${ui.absDate}|${ui.absDept}`]; return s?.status === 'final' && !!db.details[`${ui.absDate}|${pid}`]; }
-function whoBox(p) { return `<div class="who"><b>${h(p.nama)}</b><small>${h(fmtPangkat(p))} · NRP ${h(p.nrp)}</small><small>${h(deptName(ui.absDept))} · ${fmtTglHari(ui.absDate)}</small></div>`; }
+function whoBox(p, tgl) { return `<div class="who"><b>${h(p.nama)}</b><small>${h(fmtPangkat(p))}${p.nrp ? ' · NRP ' + h(p.nrp) : ''}</small><small>${h(deptName(p.deptId || ui.absDept))}${tgl === false ? '' : ' · ' + fmtTglHari(tgl || ui.absDate)}</small></div>`; }
+const simpanSatu = (pid, next, note) => saveStatus(pid, next, note);
 function noteField() { return `<label class="field"><span>Catatan perubahan <em>*</em></span><textarea id="mNote" rows="2" maxlength="300" placeholder="Contoh: koreksi — surat izin baru diterima pukul 09.00"></textarea><small>Absensi departemen ini sudah disimpan final, sehingga setiap perubahan wajib disertai catatan dan tercatat di riwayat.</small></label>`; }
 const failed = e => { toast(e.message, 'err'); return false; };
 
 // ---------- aksi ----------
 const ACT = {
-  logout() { api('catatAktivitas', 'Logout', me.username).catch(() => { }).finally(() => api('logout').catch(() => { })); setTimeout(() => { token = null; me = null; store.del(TKEY); loaded.clear(); location.hash = ''; render(); }, 0); },
+  logout() { (isAdmin() ? api('catatAktivitas', 'Logout', me.username) : Promise.resolve()).catch(() => { }).finally(() => api('logout').catch(() => { })); setTimeout(() => { token = null; me = null; store.del(TKEY); loaded.clear(); location.hash = ''; render(); }, 0); },
   retry() { render(); },
   openDrawer() { document.body.classList.add('drawer'); },
   closeDrawer() { document.body.classList.remove('drawer'); },
@@ -966,29 +1146,7 @@ const ACT = {
     }
     saveStatus(pid, { status: 'HADIR' }).then(ok => ok && toast(`${p.nama}: HADIR — tersimpan`));
   },
-  setTidak(el) {
-    const pid = el.dataset.pid, rec = db.details[`${ui.absDate}|${pid}`], p = db.personnel.find(x => x.id === pid), cur = rec?.status === 'TIDAK_HADIR' ? rec : null;
-    openModal({
-      title: 'Keterangan Tidak Hadir',
-      body: `${whoBox(p)}
-        <fieldset><legend>Alasan ketidakhadiran <em>*</em></legend><div class="reasons">
-          ${ALASAN.map(([k, l]) => `<label><input type="radio" name="alasan" value="${k}" ${cur?.alasan === k ? 'checked' : ''}><span>${l}</span></label>`).join('')}
-        </div></fieldset>
-        <label class="field"><span>Keterangan <em>*</em></span><textarea id="mKet" rows="3" maxlength="300" placeholder="Contoh: nomor surat izin, keterangan dokter, tujuan dinas">${h(cur?.ket || '')}</textarea></label>
-        ${needNote(pid) ? noteField() : ''}
-        <div class="form-err" id="mErr"></div>`,
-      foot: `<button class="btn" data-act="closeModal">Batal</button><button class="btn btn-danger" data-act="modalOk">${icon('save', 'sm')}SIMPAN</button>`,
-      onOk: async () => {
-        const al = $('#modal-root input[name=alasan]:checked')?.value, ket = $('#mKet').value.trim(), note = $('#mNote')?.value || '';
-        if (!al) { setErr('Pilih alasan ketidakhadiran.'); return false; }
-        if (ket.length < 3) { setErr('Keterangan wajib diisi (minimal 3 karakter).'); return false; }
-        if ($('#mNote') && note.trim().length < 5) { setErr('Catatan perubahan wajib diisi (minimal 5 karakter).'); return false; }
-        if (cur && cur.alasan === al && cur.ket === ket) { setErr('Tidak ada perubahan data.'); return false; }
-        if (!(await saveStatus(pid, { status: 'TIDAK_HADIR', alasan: al, ket }, note))) return false;
-        toast(`${p.nama}: TIDAK HADIR (${AL[al]}) — tersimpan`);
-      },
-    });
-  },
+  setTidak(el) { tidakDialog(el.dataset.pid, 'admin'); },
   markAll() {
     const dp = dept(ui.absDept), belum = listFor(ui.absDate, dp.id).filter(x => !x.rec);
     if (!belum.length) return;
@@ -1083,7 +1241,7 @@ const ACT = {
   persExport() {
     const rows = persFiltered().map((p, i) => [i + 1, p.nrp, p.nama, p.pangkat, p.korps, p.tempatLahir || '', p.tglLahir ? fmtTgl(p.tglLahir) : '', p.jabatan, db.settings.namaSatker, deptName(p.deptId), section(p.sectionId)?.nama || '', p.status]);
     xlsxDownload(`Data_Personel_${todayStr()}.xlsx`, 'Personel', [db.settings.namaSatker, 'DATA PERSONEL', `Per ${fmtTgl(todayStr())}`], ['No', 'NRP', 'Nama Lengkap', 'Pangkat', 'Korps', 'Tempat Lahir', 'Tanggal Lahir', 'Jabatan', 'Satker', 'Departemen', 'Seksi', 'Status'], rows, false);
-    api('catatAktivitas', 'Ekspor personel', `${rows.length} baris`).catch(() => { });
+    if (isAdmin()) api('catatAktivitas', 'Ekspor personel', `${rows.length} baris`).catch(() => { });
   },
   persTemplate() {
     xlsxDownload('Template_Impor_Personel.xlsx', 'Personel', [], ['NRP', 'Nama Lengkap', 'Pangkat', 'Korps', 'Tempat Lahir', 'Tanggal Lahir', 'Jabatan', 'Departemen', 'Seksi', 'Status'],
@@ -1142,8 +1300,8 @@ const IN = {
   riwQ(el) { ui.riwQ = el.value; clearTimeout(riwTimer); riwTimer = setTimeout(() => loadRiw(), 400); },
 };
 const CH = {
-  dashDate(el) { if (el.value) { ui.dashDate = el.value > todayStr() ? todayStr() : el.value; rerender(); } },
-  absDate(el) { if (!el.value) return; if (el.value > todayStr()) { el.value = todayStr(); toast('Tanggal yang akan datang tidak dapat diabsen', 'err'); } ui.absDate = el.value; ui.absView = 'all'; ui.absSel = new Set(); withData('absensi', refreshAbs); },
+  dashDate(el) { if (el.value) { ui.dashDate = el.value; rerender(); } },
+  absDate(el) { if (!el.value) return; ui.absDate = el.value; ui.absView = 'all'; ui.absSel = new Set(); withData('absensi', refreshAbs); },
   absPangkat(el) { ui.absPangkat = el.value; $('#absBody').innerHTML = absBody(); },
   persPangkat(el) { ui.persPangkat = el.value; refreshPersList(); },
   persStatus(el) { ui.persStatus = el.value; refreshPersList(); },
@@ -1154,15 +1312,6 @@ const CH = {
   lap(el) { ui.lap[el.name] = el.value; withData('laporan', () => { $('#lapOut').innerHTML = lapOut(); }); },
 };
 const SUB = {
-  async login(f) {
-    const u = f.u.value.trim().toLowerCase(), p = f.p.value, btn = f.querySelector('button[type=submit]');
-    $('#lerr').textContent = ''; btn.disabled = true;
-    try {
-      const r = await api('login', u, p);
-      token = r.token; store.set(TKEY, token); applyAwal(r); ui._absInit = false;
-      if (location.hash && location.hash !== '#dashboard') location.hash = '#dashboard'; else render();
-    } catch (e) { const el = $('#lerr'); if (el) el.textContent = e.message; btn.disabled = false; }
-  },
   async settings(f) {
     const v = n => f[n].value.trim();
     if (v('namaSatker').length < 3) return toast('Nama Satker wajib diisi', 'err');
@@ -1185,13 +1334,13 @@ window.addEventListener('scroll', () => { $('#tip').style.display = 'none'; }, {
 const ttl = p => [p.tempatLahir, p.tglLahir ? fmtTgl(p.tglLahir) : ''].filter(Boolean).join(', ') || '-';
 function persFiltered() {
   const q = ui.persSearch.trim().toLowerCase();
-  return db.personnel.filter(p => inTab(p, ui.persDept) && (!ui.persPangkat || p.pangkat === ui.persPangkat) && (!ui.persStatus || p.status === ui.persStatus) && (!q || p.nama.toLowerCase().includes(q) || p.nrp.toLowerCase().includes(q)))
+  return db.personnel.filter(p => inTab(p, ui.persDept) && (!ui.persPangkat || p.pangkat === ui.persPangkat) && (!ui.persStatus || p.status === ui.persStatus) && (!q || p.nama.toLowerCase().includes(q) || p.nrp.toLowerCase().includes(q) || String(p.panggilan || '').toLowerCase().includes(q)))
     .sort((a, b) => (dept(a.deptId)?.urutan || 0) - (dept(b.deptId)?.urutan || 0) || byRank(a, b));
 }
 function pagePersonel() {
   const admin = me.role === 'admin';
   return `
-  <div class="page-head"><div><h1>Data Personel</h1><p class="muted">Personel dikelompokkan dalam 4 departemen. ${admin ? 'Tekan <b>Edit</b> untuk mengubah data personel. Status: TD = Tidur Dalam, TL = Tidur Luar.' : 'Mode lihat — perubahan data oleh administrator. Status: TD = Tidur Dalam, TL = Tidur Luar.'}</p></div>
+  <div class="page-head"><div><h1>Data Personel</h1><p class="muted">Personel dikelompokkan dalam 4 departemen. ${admin ? 'Tekan <b>Edit</b> untuk mengubah data. Di bawah nama tertera kode absen personel.' : 'Mode lihat — perubahan data oleh administrator.'} TD = Tidur Dalam, TL = Tidur Luar. Kotak warna = kegiatan yang diikuti.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       ${admin ? `<button class="btn btn-primary" data-act="persAdd">${icon('plus', 'sm')}Tambah</button>
       <button class="btn" data-act="persImport">${icon('upload', 'sm')}Impor Excel</button><input type="file" id="impFile" accept=".xlsx,.xls,.csv" hidden data-ch="impFile">
@@ -1200,7 +1349,7 @@ function pagePersonel() {
     </div></div>
   <div class="tabs" id="persTabs">${persTabs()}</div>
   <div class="card toolbar t3">
-    <label class="field grow"><span>Cari nama / NRP</span><div class="input-icon">${icon('search', 'sm')}<input type="search" value="${h(ui.persSearch)}" placeholder="Ketik nama atau NRP…" data-in="persSearch"></div></label>
+    <label class="field grow"><span>Cari nama${isAdmin() ? ' / NRP' : ''}</span><div class="input-icon">${icon('search', 'sm')}<input type="search" value="${h(ui.persSearch)}" placeholder="Ketik nama${isAdmin() ? ' atau NRP' : ''}…" data-in="persSearch"></div></label>
     <label class="field"><span>Pangkat</span><select data-ch="persPangkat"><option value="">Semua pangkat</option>${PANGKAT.map(p => `<option ${ui.persPangkat === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
     <label class="field"><span>Status</span><select data-ch="persStatus"><option value="">Semua status</option>${STATUS_P.map(([k, l]) => `<option value="${k}" ${ui.persStatus === k ? 'selected' : ''}>${k} — ${l}</option>`).join('')}</select></label>
   </div>
@@ -1211,12 +1360,13 @@ function persTabs() {
   return [{ id: 'all', nama: 'Semua personel' }, { id: 'pimpinan', nama: PIMPINAN }, ...db.departments].map(d => `<button class="tab ${ui.persDept === d.id ? 'on' : ''}" data-act="persDept" data-id="${d.id}"><b>${h(d.nama)}</b><small>${n(d.id)} personel</small></button>`).join('');
 }
 function persList() {
-  const rows = persFiltered(), admin = me.role === 'admin';
+  const rows = persFiltered(), admin = me.role === 'admin', idx = admin ? indeksKode() : null;
   if (!rows.length) return '<div class="empty">Tidak ada data personel yang cocok.</div>';
-  return `<div class="table-wrap"><table class="t rt"><thead><tr><th>No</th><th>NRP</th><th>Nama Lengkap</th><th>Pangkat</th><th>Korps</th><th>Tempat, Tgl Lahir</th><th>Jabatan</th><th>Departemen / Seksi</th><th>Status</th>${admin ? '<th>Aksi</th>' : ''}</tr></thead><tbody>
+  const kode = p => { const ks = kodeDari(p, idx); return ks.length ? `<small class="kode" title="Kode absen: ${h(ks.join(', '))}">${h(ks.slice(0, 2).join(' · '))}${ks.length > 2 ? ` +${ks.length - 2}` : ''}</small>` : `<small class="kode kode-x">${icon('alert', 'sm')}Belum punya kode unik — isi nama panggilan</small>`; };
+  return `<div class="table-wrap"><table class="t rt"><thead><tr><th>No</th>${admin ? '<th>NRP</th>' : ''}<th>Nama Lengkap</th><th>Pangkat</th><th>Korps</th>${admin ? '<th>Tempat, Tgl Lahir</th>' : ''}<th>Jabatan</th><th>Departemen / Seksi</th><th>Status</th>${admin ? '<th>Aksi</th>' : ''}</tr></thead><tbody>
   ${rows.map((p, i) => `<tr>
-    <td data-l="No" class="nowrap">${i + 1}</td><td data-l="NRP" class="nowrap">${h(p.nrp)}</td><td data-l="Nama"><b>${h(p.nama)}</b></td>
-    <td data-l="Pangkat" class="nowrap">${h(p.pangkat)}</td><td data-l="Korps">${h(p.korps)}</td><td data-l="TTL">${h(ttl(p))}</td><td data-l="Jabatan">${h(p.jabatan)}</td>
+    <td data-l="No" class="nowrap">${i + 1}</td>${admin ? `<td data-l="NRP" class="nowrap">${h(p.nrp)}</td>` : ''}<td data-l="Nama" class="c-pnama"><div><b>${h(p.nama)}</b>${kegTanda(p.id)}${p.panggilan ? `<small class="pg">Panggilan: ${h(p.panggilan)}</small>` : ''}${admin ? kode(p) : ''}</div></td>
+    <td data-l="Pangkat" class="nowrap">${h(p.pangkat)}</td><td data-l="Korps">${h(p.korps)}</td>${admin ? `<td data-l="TTL">${h(ttl(p))}</td>` : ''}<td data-l="Jabatan">${h(p.jabatan)}</td>
     <td data-l="Departemen">${h(deptName(p.deptId))}<br><small>${h(section(p.sectionId)?.nama || '-')}</small></td>
     <td data-l="Status">${admin ? `<span class="seg seg-st" role="group" aria-label="Status ${h(p.nama)}">${STATUS_P.map(([k, l]) => `<button class="${p.status === k ? 'on' : ''}" data-act="persSt" data-id="${p.id}" data-v="${k}" title="${l}" aria-pressed="${p.status === k}">${k}</button>`).join('')}</span>` : stChip(p.status)}</td>
     ${admin ? `<td class="acts nowrap"><button class="btn btn-sm" data-act="persEdit" data-id="${p.id}" aria-label="Edit ${h(p.nama)}">${icon('edit', 'sm')}Edit</button>
@@ -1227,7 +1377,8 @@ function persList() {
 function refreshPers() { $('#persTabs').innerHTML = persTabs(); refreshPersList(); }
 function refreshPersList() { $('#persList').innerHTML = persList(); }
 function personForm(p) {
-  const v = p || { nrp: '', nama: '', pangkat: '', korps: '', tempatLahir: '', tglLahir: '', jabatan: '', deptId: ui.persDept === 'all' ? 'd1' : ui.persDept === 'pimpinan' ? null : ui.persDept, sectionId: '', status: 'TD' };
+  const v = p || { nrp: '', nama: '', pangkat: '', korps: '', tempatLahir: '', tglLahir: '', jabatan: '', deptId: ui.persDept === 'all' ? 'd1' : ui.persDept === 'pimpinan' ? null : ui.persDept, sectionId: '', status: 'TD', panggilan: '' };
+  const ks = p ? kodeDari(p) : [];
   openModal({
     title: p ? 'Edit data personel' : 'Tambah personel',
     body: `<div class="form-grid">
@@ -1241,15 +1392,22 @@ function personForm(p) {
       <label class="field"><span>Departemen <em>*</em></span><select id="pfDept" data-ch="pfDept">${db.departments.map(d => `<option value="${d.id}" ${v.deptId === d.id ? 'selected' : ''}>${h(d.nama)}</option>`).join('')}<option value="" ${v.deptId ? '' : 'selected'}>${PIMPINAN} (tanpa departemen, tidak diabsen)</option></select></label>
       <label class="field"><span>Seksi</span><select id="pfSec"></select></label>
       <label class="field"><span>Status <em>*</em></span><select id="pfSt">${STATUS_P.map(([k, l]) => `<option value="${k}" ${v.status === k ? 'selected' : ''}>${k} — ${l}</option>`).join('')}</select></label>
+      <label class="field"><span>Nama panggilan</span><input id="pfPg" value="${h(v.panggilan || '')}" maxlength="20" autocapitalize="none" placeholder="Opsional, satu kata. Contoh: fillah"></label>
+      <div class="field full kode-box"><span>Kode absen personel</span>
+        <div>${p ? (ks.length ? ks.map(k => `<code>${h(k)}</code>`).join(' ') : `<b class="kode-x">Belum ada — semua kata di namanya juga dipakai personel lain. Isi nama panggilan.</b>`) : '<small class="muted">Tampil setelah disimpan.</small>'}</div>
+        <small class="muted">Kode = 907 + satu kata dari nama (kata yang hanya dimiliki satu personel) atau + nama panggilan.</small></div>
     </div><div class="form-err" id="mErr"></div>`,
     foot: `<button class="btn" data-act="closeModal">Batal</button><button class="btn btn-primary" data-act="modalOk">${icon('save', 'sm')}Simpan</button>`,
     onOk: async () => {
       const g = id => $('#' + id).value.trim();
-      const d = { nrp: g('pfNrp'), nama: g('pfNama'), pangkat: g('pfPkt'), korps: g('pfKorps'), tempatLahir: g('pfTmp'), tglLahir: g('pfTgl'), jabatan: g('pfJab'), deptId: g('pfDept') || null, sectionId: g('pfDept') ? g('pfSec') || null : null, status: g('pfSt') };
+      const d = { nrp: g('pfNrp'), nama: g('pfNama'), pangkat: g('pfPkt'), korps: g('pfKorps'), tempatLahir: g('pfTmp'), tglLahir: g('pfTgl'), jabatan: g('pfJab'), deptId: g('pfDept') || null, sectionId: g('pfDept') ? g('pfSec') || null : null, status: g('pfSt'), panggilan: g('pfPg') };
       if (!d.nrp || !d.nama || !d.pangkat || !d.jabatan) { setErr('Lengkapi kolom bertanda *.'); return false; }
+      if (d.panggilan && !/^[A-Za-z]{2,20}$/.test(d.panggilan)) { setErr('Nama panggilan berupa satu kata huruf saja (2–20 huruf), tanpa spasi atau angka.'); return false; }
+      const bentrok = d.panggilan && db.personnel.find(x => x.id !== p?.id && kataPersonel(x).includes(d.panggilan.toLowerCase()));
+      if (bentrok) { setErr(`Panggilan "${d.panggilan}" sudah dipakai sebagai nama/panggilan ${bentrok.nama}. Pilih panggilan lain.`); return false; }
       if (!/^[0-9A-Za-z/.\-]{4,25}$/.test(d.nrp)) { setErr('Format NRP tidak valid (angka, huruf, / . -).'); return false; }
       if (db.personnel.some(x => x.nrp.toLowerCase() === d.nrp.toLowerCase() && x.id !== p?.id)) { setErr('NRP sudah terdaftar.'); return false; }
-      try { const r = await api('simpanPersonel', d, p ? p.id : null); if (p) Object.assign(p, r.person); else db.personnel.push(r.person); refreshPers(); toast('Data personel disimpan'); }
+      try { const r = await api('simpanPersonel', d, p ? p.id : null); if (r.personnel) db.personnel = r.personnel; else if (p) Object.assign(p, r.person); else db.personnel.push(r.person); refreshPers(); toast('Data personel disimpan'); }
       catch (e) { setErr(e.message); return false; }
     },
   });
@@ -1457,7 +1615,7 @@ function reportExport(kind, over) {
   const m = reportModel(over), s = db.settings, stamp = todayStr(), dest = over ? 'unduh' : ui.lapDest;
   if (!m.rows.length) return toast('Tidak ada data untuk diekspor', 'err');
   const fname = `${m.rekap ? 'Rekap' : 'Laporan'}_Kehadiran_${m.f.mulai}_${m.f.selesai}`;
-  const note = aksi => api('catatAktivitas', aksi, `${m.title} · ${periodLabel(m.f)}`).catch(() => { });
+  const note = aksi => isAdmin() ? api('catatAktivitas', aksi, `${m.title} · ${periodLabel(m.f)}`).catch(() => { }) : null;
   if (kind === 'xlsx') {
     if (!window.XLSX) return toast('Pustaka Excel belum termuat. Periksa koneksi internet.', 'err');
     deliver(fname + '.xlsx', xlsxBlob([s.namaSatker.toUpperCase(), m.title.toUpperCase(), ...m.sub], m.cols, m.rows, true, m.rekap ? 'Rekap' : 'Laporan'), dest);
@@ -1505,37 +1663,35 @@ function pageStruktur() {
   <div class="notice info">${icon('info', 'sm')}<span>Unsur Pimpinan (Komandan, Palaksa): <b>${db.personnel.filter(p => !p.deptId).length} personel</b> — di luar 4 departemen dan tidak diabsen. Pemindahan personel dilakukan dari menu Data Personel (tombol pindah).</span></div>`;
 }
 function pagePengguna() {
-  return `<div class="page-head"><div><h1>Akun Pengguna</h1><p class="muted">Kelola akun Administrator, Operator, dan Pimpinan. Operator dapat dibatasi pada satu departemen.</p></div><button class="btn btn-primary" data-act="userAdd">${icon('plus', 'sm')}Tambah akun</button></div>
-  <section class="card"><div class="table-wrap"><table class="t rt"><thead><tr><th>Username</th><th>Nama</th><th>Peran</th><th>Kewenangan departemen</th><th>Status</th><th></th></tr></thead><tbody>
-  ${db.users.map(u => `<tr><td data-l="Username"><code>${h(u.username)}</code></td><td data-l="Nama"><b>${h(u.nama)}</b></td><td data-l="Peran"><span class="chip navy">${ROLES[u.role]}</span></td>
-    <td data-l="Departemen">${u.role === 'operator' ? (u.deptId ? h(deptName(u.deptId)) : 'Semua departemen') : u.role === 'admin' ? 'Semua (penuh)' : 'Lihat saja'}</td>
-    <td data-l="Status"><span class="chip ${u.aktif ? 'ok' : 'wait'}">${u.aktif ? 'Aktif' : 'Nonaktif'}</span></td>
+  return `<div class="page-head"><div><h1>Akun Administrator</h1><p class="muted">Administrator memegang kendali penuh aplikasi. Personel tidak memakai akun: mereka masuk dengan <b>kode absen</b> (907 + satu kata dari nama) tanpa kata sandi.</p></div><button class="btn btn-primary" data-act="userAdd">${icon('plus', 'sm')}Tambah administrator</button></div>
+  <section class="card"><div class="table-wrap"><table class="t rt"><thead><tr><th>Username</th><th>Nama</th><th>Peran</th><th>Status</th><th></th></tr></thead><tbody>
+  ${db.users.map(u => `<tr><td data-l="Username"><code>${h(u.username)}</code></td><td data-l="Nama"><b>${h(u.nama)}</b></td><td data-l="Peran"><span class="chip ${u.role === 'admin' ? 'navy' : 'wait'}">${ROLES[u.role] || u.role}</span></td>
+    <td data-l="Status"><span class="chip ${u.aktif && u.role === 'admin' ? 'ok' : 'wait'}">${u.role !== 'admin' ? 'Tidak dapat masuk' : u.aktif ? 'Aktif' : 'Nonaktif'}</span></td>
     <td class="acts"><button class="icon-btn" data-act="userEdit" data-id="${u.id}" aria-label="Edit ${h(u.username)}">${icon('edit', 'sm')}</button></td></tr>`).join('')}
   </tbody></table></div></section>
   <div class="notice info">${icon('info', 'sm')}Kata sandi disimpan dalam bentuk hash di Google Sheet dan tidak dapat dilihat siapa pun. Lupa kata sandi? Atur kata sandi baru dari tombol edit.</div>`;
 }
 function userForm(u) {
-  const v = u || { username: '', nama: '', role: 'operator', deptId: null, aktif: true };
+  const v = u || { username: '', nama: '', role: 'admin', deptId: null, aktif: true }, lama = !!u && u.role !== 'admin';
   openModal({
-    title: u ? 'Edit akun' : 'Tambah akun',
+    title: u ? 'Edit akun administrator' : 'Tambah akun administrator',
     body: `<div class="form-grid">
       <label class="field"><span>Username <em>*</em></span><input id="ufU" value="${h(v.username)}" ${u ? 'readonly' : 'autofocus'} maxlength="30"></label>
       <label class="field"><span>Nama tampilan <em>*</em></span><input id="ufN" value="${h(v.nama)}" maxlength="80"></label>
-      <label class="field"><span>Peran <em>*</em></span><select id="ufR">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${v.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <label class="field"><span>Kewenangan departemen (operator)</span><select id="ufD"><option value="">Semua departemen</option>${db.departments.map(d => `<option value="${d.id}" ${v.deptId === d.id ? 'selected' : ''}>${h(d.nama)}</option>`).join('')}</select></label>
+      ${lama ? `<label class="field full cek"><input type="checkbox" id="ufJ"><span>Jadikan administrator (akun ${h(ROLES[u.role] || u.role)} sudah tidak berlaku)</span></label>` : ''}
       <label class="field"><span>${u ? 'Kata sandi baru (kosongkan jika tetap)' : 'Kata sandi <em>*</em>'}</span><input id="ufP" type="password" autocomplete="new-password"></label>
       <label class="field"><span>Status</span><select id="ufA"><option value="1" ${v.aktif ? 'selected' : ''}>Aktif</option><option value="0" ${v.aktif ? '' : 'selected'}>Nonaktif</option></select></label>
     </div><div class="form-err" id="mErr"></div>`,
     foot: `<button class="btn" data-act="closeModal">Batal</button><button class="btn btn-primary" data-act="modalOk">Simpan</button>`,
     onOk: async () => {
-      const un = $('#ufU').value.trim().toLowerCase(), nm = $('#ufN').value.trim(), role = $('#ufR').value, dep = $('#ufD').value || null, pw = $('#ufP').value, akt = $('#ufA').value === '1';
+      const un = $('#ufU').value.trim().toLowerCase(), nm = $('#ufN').value.trim(), jadikan = !!$('#ufJ')?.checked, role = lama && !jadikan ? u.role : 'admin', dep = null, pw = $('#ufP').value, akt = $('#ufA').value === '1';
       if (!/^[a-z0-9._]{3,30}$/.test(un)) { setErr('Username 3–30 karakter: huruf kecil, angka, titik, garis bawah.'); return false; }
       if (!nm) { setErr('Nama wajib diisi.'); return false; }
       if (!u && db.users.some(x => x.username === un)) { setErr('Username sudah dipakai.'); return false; }
       if ((!u || pw) && (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw))) { setErr('Kata sandi minimal 8 karakter dan memuat huruf serta angka.'); return false; }
-      if (u && u.id === me.id && (!akt || role !== 'admin')) { setErr('Anda tidak dapat menonaktifkan atau menurunkan peran akun sendiri.'); return false; }
+      if (u && u.id === me.id && !akt) { setErr('Anda tidak dapat menonaktifkan akun sendiri.'); return false; }
       try {
-        const r = await api('simpanAkun', { username: un, nama: nm, role, deptId: role === 'operator' ? dep : null, aktif: akt, password: pw }, u ? u.id : null);
+        const r = await api('simpanAkun', { username: un, nama: nm, aktif: akt, password: pw, jadikanAdmin: jadikan }, u ? u.id : null);
         db.users = r.users; if (u && u.id === me.id) me.nama = nm; rerender(); toast('Akun disimpan');
       } catch (e) { setErr(e.message); return false; }
     },
@@ -1607,26 +1763,45 @@ async function kegSimpan(d, id) {
   const r = await api('simpanKegiatan', d, id || null);
   putKeg(r.kegiatan); return r.kegiatan;
 }
+async function kegSelesai(id, batal) { const r = await api('selesaikanKegiatan', id, !!batal); putKeg(r.kegiatan); return r.kegiatan; }
 async function kegHapus(id) { await api('hapusKegiatan', id); db.kegiatan = db.kegiatan.filter(x => x.id !== id); }
 async function kegTambahPeserta(id, pids) { const r = await api('tambahPesertaKegiatan', id, pids); putKeg(r.kegiatan); return r.jumlah; }
 async function kegHapusPeserta(id, pid) { const r = await api('hapusPesertaKegiatan', id, pid); putKeg(r.kegiatan); }
 // ---------- kegiatan: tampilan ----------
-Object.assign(ui, { kegDate: todayStr(), kegId: null, pick: null });
-const canKeg = () => me.role === 'admin' || me.role === 'operator';
-const kegSort = (a, b) => (a.mulai || '99').localeCompare(b.mulai || '99') || a.nama.localeCompare(b.nama, 'id', { numeric: true });
+Object.assign(ui, { kegDate: todayStr(), kegId: null, pick: null, kegQ: '', kegF: 'all', kegSemuaSelesai: false });
+const canKeg = () => isAdmin();
+const kegUrut = (a, b) => a.tgl.localeCompare(b.tgl) || (a.mulai || '99').localeCompare(b.mulai || '99') || a.nama.localeCompare(b.nama, 'id', { numeric: true });
 const inisial = n => initials(String(n).split(',')[0]);
-const kegOnDate = tgl => db.kegiatan.filter(k => k.tgl === tgl).sort(kegSort);
 const kegFind = id => db.kegiatan.find(k => k.id === id);
 const jamTitik = t => String(t || '').replace(':', '.');
 const fmtJamKeg = k => k.mulai ? jamTitik(k.mulai) + (k.selesai ? '–' + jamTitik(k.selesai) : '') : '';
+const BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const tglPendek = (s, th) => { const d = parseISO(s); return `${d.getDate()} ${BLN3[d.getMonth()]}${th ? ' ' + d.getFullYear() : ''}`; };
+function kegTglPendek(k) {
+  const a = k.tgl, b = kegAkhir(k), th = a.slice(0, 4) !== todayStr().slice(0, 4) || b.slice(0, 4) !== a.slice(0, 4);
+  if (a === b) return tglPendek(a, th);
+  if (a.slice(0, 7) === b.slice(0, 7)) return `${parseISO(a).getDate()}–${tglPendek(b, th)}`;   // 15–18 Des
+  return `${tglPendek(a, th && a.slice(0, 4) !== b.slice(0, 4))} – ${tglPendek(b, th)}`;
+}
+const kegHari = k => { const n = Math.round((parseISO(kegAkhir(k)) - parseISO(k.tgl)) / 864e5) + 1; return n > 1 ? `${n} hari` : '1 hari'; };
+/** warna awal kegiatan baru: warna pertama yang belum dipakai kegiatan berjalan/akan datang */
+function warnaBebas(kecuali) {
+  const pakai = new Set(db.kegiatan.filter(k => k.id !== kecuali && kegStatus(k) !== 'selesai').map(k => k.warna));
+  return KEG_WARNA.find(c => !pakai.has(c)) || KEG_WARNA[0];
+}
 function kegCek(d, id) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.tgl || '')) return 'Tanggal kegiatan wajib diisi.';
+  const re = /^\d{4}-\d{2}-\d{2}$/;
+  if (!re.test(d.tgl || '') || !re.test(d.tglAkhir || '')) return 'Tanggal mulai dan tanggal selesai wajib diisi.';
+  if (d.tglAkhir < d.tgl) return 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.';
+  if (addDays(d.tgl, 366) < d.tglAkhir) return 'Lama kegiatan maksimal 1 tahun.';
   if (d.nama.length < 3) return 'Nama kegiatan wajib diisi (minimal 3 karakter).';
   if (!d.mulai && d.selesai) return 'Isi jam mulai terlebih dahulu.';
-  if (d.mulai && d.selesai && d.selesai < d.mulai) return 'Jam selesai tidak boleh lebih awal dari jam mulai.';
-  const lain = db.kegiatan.filter(k => k.tgl === d.tgl && k.id !== id);
-  if (lain.length >= KEG_MAX) return `Kegiatan pada ${fmtTglHari(d.tgl)} sudah mencapai batas ${KEG_MAX} kegiatan.`;
-  if (lain.some(k => k.nama.toLowerCase() === d.nama.toLowerCase())) return 'Kegiatan dengan nama yang sama sudah ada pada tanggal ini.';
+  if (d.mulai && d.selesai && d.tgl === d.tglAkhir && d.selesai < d.mulai) return 'Jam selesai tidak boleh lebih awal dari jam mulai.';
+  const lain = db.kegiatan.filter(k => k.id !== id && k.tgl <= d.tglAkhir && kegAkhir(k) >= d.tgl);
+  if (lain.some(k => k.nama.toLowerCase() === d.nama.toLowerCase())) return 'Kegiatan dengan nama yang sama sudah ada pada rentang tanggal ini.';
+  for (let t = d.tgl; t <= d.tglAkhir; t = addDays(t, 1)) {
+    if (lain.filter(k => k.tgl <= t && kegAkhir(k) >= t).length >= KEG_MAX) return `Tanggal ${fmtTgl(t)} sudah memiliki ${KEG_MAX} kegiatan (batas maksimal per hari).`;
+  }
   return '';
 }
 /** peserta → data personel terkini (personel yang sudah dihapus tetap ditampilkan dari data terakhirnya) */
@@ -1635,40 +1810,75 @@ function kegPeserta(k) {
   return k.peserta.map(pid => pm.get(pid) || k.info?.[pid] || { id: pid, nama: '(data personel tidak ditemukan)', pangkat: '', korps: '', nrp: '-', jabatan: '-', deptId: null, status: 'Dihapus' }).sort(byRank);
 }
 const pesertaDep = p => p.status === 'Dihapus' && !p.deptId ? '-' : deptName(p.deptId);
+const kegChip = k => { const st = kegStatus(k); return `<span class="chip ${KEG_ST[st][1]}">${KEG_ST[st][0]}</span>`; };
 function pageKegiatan() {
   const k = ui.kegId ? kegFind(ui.kegId) : null;
   if (k) return kegDetail(k);
   ui.kegId = null;
-  const list = kegOnDate(ui.kegDate), n = list.length, edit = canKeg(), today = ui.kegDate === todayStr(), full = n >= KEG_MAX;
-  const addBtn = `<button class="btn btn-primary" data-act="kegAdd" ${full ? 'disabled' : ''}>${icon('plus', 'sm')}Tambah kegiatan</button>`;
+  const edit = canKeg(), f = (v, l) => `<button class="${ui.kegF === v ? 'on' : ''}" data-act="kegF" data-v="${v}" aria-pressed="${ui.kegF === v}">${l}</button>`;
   return `
-  <div class="page-head"><div><h1>Kegiatan</h1><p class="muted">Kegiatan yang berlangsung ${today ? 'hari ini' : 'pada tanggal terpilih'}. Pilih kegiatan untuk melihat dan menambah pesertanya.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" data-act="kegReload">${icon('history', 'sm')}Perbarui data</button>${edit ? addBtn : ''}</div></div>
+  <div class="page-head"><div><h1>Kegiatan</h1><p class="muted">Urutan: sedang berjalan, akan datang, lalu selesai (merah). Kotak warna di samping nama personel = kegiatan yang diikutinya.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" data-act="kegReload">${icon('history', 'sm')}Perbarui data</button>${edit ? `<button class="btn btn-primary" data-act="kegAdd">${icon('plus', 'sm')}Tambah kegiatan</button>` : ''}</div></div>
   <div class="card keg-bar">
-    <label class="field"><span>Tanggal</span><input type="date" value="${ui.kegDate}" data-ch="kegDate"></label>
-    ${today ? '' : `<button class="btn" data-act="kegToday">Hari ini</button>`}
-    <div class="keg-quota" aria-label="${n} dari ${KEG_MAX} kegiatan"><span><b>${n}</b> / ${KEG_MAX} kegiatan</span><div class="quota">${Array.from({ length: KEG_MAX }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div>
+    <label class="field grow"><span>Cari nama personel / kegiatan</span><div class="input-icon">${icon('search', 'sm')}<input type="search" value="${h(ui.kegQ)}" placeholder="Ketik nama personel atau kegiatan…" data-in="kegQ"></div></label>
+    <div class="seg keg-filter" role="group" aria-label="Saring status kegiatan">${f('all', 'Semua')}${f('jalan', 'Berjalan')}${f('datang', 'Akan datang')}${f('selesai', 'Selesai')}</div>
   </div>
-  <div class="keg-day">${fmtTglHari(ui.kegDate)}</div>
-  ${n ? `<div class="keg-list">${list.map(kegCard).join('')}</div>`
-    : `<div class="card empty keg-empty">${icon('cal')}<p>Belum ada kegiatan pada tanggal ini.</p>${edit ? addBtn : ''}</div>`}
-  ${full && edit ? `<div class="notice warn">${icon('alert', 'sm')}<span>Batas ${KEG_MAX} kegiatan per hari sudah tercapai. Hapus kegiatan yang tidak diperlukan untuk menambah yang baru.</span></div>` : ''}`;
+  <div id="kegOut">${kegOut()}</div>`;
+}
+function kegOrang(q) {
+  const cocok = db.personnel.filter(p => p.nama.toLowerCase().includes(q)).sort(byRank);
+  if (!cocok.length) return { html: '', ids: new Set() };
+  const baris = cocok.slice(0, 40).map(p => {
+    const ik = db.kegiatan.filter(k => k.peserta.includes(p.id)).sort((a, b) => ({ jalan: 0, datang: 1, selesai: 2 }[kegStatus(a)] - { jalan: 0, datang: 1, selesai: 2 }[kegStatus(b)]) || kegUrut(a, b));
+    return `<li><div class="ko-nama"><b>${h(p.nama)}</b>${kegTanda(p.id)}<small>${h(fmtPangkat(p))} · ${h(deptName(p.deptId))}</small></div>
+      <div class="ko-keg">${ik.length ? ik.map(k => `<button class="ko-chip" data-act="kegOpen" data-id="${h(k.id)}" style="--kc:${kegWarna(k)}"><i></i><span>${h(k.nama)}</span><small>${h(kegTglPendek(k))}</small></button>`).join('') : '<small class="muted">Tidak terlibat kegiatan</small>'}</div></li>`;
+  }).join('');
+  return {
+    ids: new Set(cocok.map(p => p.id)),
+    html: `<section class="card keg-orang"><div class="card-head"><h2>Personel <span class="muted">(${cocok.length})</span></h2><small class="muted">kotak = kegiatan berjalan / akan datang</small></div><ul class="ko-list">${baris}</ul>${cocok.length > 40 ? '<div class="card-pad muted" style="font-size:12px">Perjelas pencarian untuk melihat personel lainnya.</div>' : ''}</section>`,
+  };
+}
+function kegOut() {
+  if (!db.kegiatan.length) return `<div class="card empty keg-empty">${icon('cal')}<p>Belum ada kegiatan.</p>${canKeg() ? `<button class="btn btn-primary" data-act="kegAdd">${icon('plus', 'sm')}Tambah kegiatan</button>` : ''}</div>`;
+  const q = ui.kegQ.trim().toLowerCase();
+  let ks = db.kegiatan.slice(), orang = '';
+  if (q.length >= 2) {
+    const o = kegOrang(q); orang = o.html;
+    ks = ks.filter(k => k.nama.toLowerCase().includes(q) || k.peserta.some(pid => o.ids.has(pid)));
+  }
+  const grp = { jalan: [], datang: [], selesai: [] };
+  ks.forEach(k => grp[kegStatus(k)].push(k));
+  grp.jalan.sort(kegUrut); grp.datang.sort(kegUrut);
+  grp.selesai.sort((a, b) => kegAkhir(b).localeCompare(kegAkhir(a)) || b.tgl.localeCompare(a.tgl));
+  const sec = st => {
+    if (ui.kegF !== 'all' && ui.kegF !== st) return '';
+    let list = grp[st];
+    const potong = st === 'selesai' && ui.kegF === 'all' && !ui.kegSemuaSelesai && list.length > 8;
+    if (potong) list = list.slice(0, 8);
+    return `<div class="keg-grp"><h3><i style="background:${st === 'selesai' ? KEG_MERAH : st === 'jalan' ? 'var(--ok)' : 'var(--navy-700)'}"></i>${KEG_ST[st][0]} <span>${grp[st].length}</span></h3>
+      ${list.length ? `<div class="keg-list">${list.map(kegCard).join('')}</div>` : `<div class="keg-kosong">${q ? 'Tidak ada yang cocok.' : 'Tidak ada.'}</div>`}
+      ${potong ? `<button class="btn btn-sm btn-ghost" data-act="kegSemuaSelesai">Tampilkan semua ${grp[st].length} kegiatan selesai</button>` : ''}</div>`;
+  };
+  return orang + sec('jalan') + sec('datang') + sec('selesai');
 }
 function kegCard(k) {
-  const jam = fmtJamKeg(k);
-  return `<button class="keg" data-act="kegOpen" data-id="${h(k.id)}">
-    <span class="keg-jam">${jam ? h(jam) : '<small>Tanpa jam</small>'}</span>
+  const st = kegStatus(k), jam = fmtJamKeg(k);
+  return `<button class="keg keg-${st}" data-act="kegOpen" data-id="${h(k.id)}" style="--kc:${kegWarna(k)}">
+    <span class="keg-jam"><b>${h(kegTglPendek(k))}</b><small>${jam ? h(jam) : kegHari(k)}</small></span>
     <span class="keg-main"><b>${h(k.nama)}</b>${k.tempat || k.ket ? `<span class="keg-meta">${k.tempat ? `<span>${icon('pin', 'sm')}${h(k.tempat)}</span>` : ''}${k.ket ? `<span class="keg-ket">${h(k.ket)}</span>` : ''}</span>` : ''}</span>
-    <span class="keg-side"><span class="chip navy">${icon('users', 'sm')}${k.peserta.length} peserta</span>${icon('chevR', 'sm')}</span>
+    <span class="keg-side">${kegChip(k)}<span class="chip navy" title="Peserta">${icon('users', 'sm')}${k.peserta.length}</span>${icon('chevR', 'sm')}</span>
   </button>`;
 }
 function kegDetail(k) {
-  const edit = canKeg(), ps = kegPeserta(k), jam = fmtJamKeg(k);
+  const edit = canKeg(), ps = kegPeserta(k), jam = fmtJamKeg(k), st = kegStatus(k), otomatis = st === 'selesai' && !k.done;
   return `
-  <button class="btn btn-ghost keg-back" data-act="kegBack">${icon('chevL', 'sm')}Daftar kegiatan ${h(fmtTgl(k.tgl))}</button>
-  <section class="card card-pad keg-head">
-    <div class="keg-head-top"><div><small class="muted">${fmtTglHari(k.tgl)}${jam ? ' · ' + h(jam) : ''}</small><h1>${h(k.nama)}</h1></div>
-      ${edit ? `<div class="keg-tools"><button class="btn btn-sm" data-act="kegEdit">${icon('edit', 'sm')}Ubah</button><button class="btn btn-sm keg-del" data-act="kegDel">${icon('trash', 'sm')}Hapus</button></div>` : ''}</div>
+  <button class="btn btn-ghost keg-back" data-act="kegBack">${icon('chevL', 'sm')}Daftar kegiatan</button>
+  <section class="card card-pad keg-head" style="--kc:${kegWarna(k)}">
+    <div class="keg-head-top"><div><small class="muted">${h(fmtRentang(k.tgl, kegAkhir(k)))}${k.tgl !== kegAkhir(k) ? ' · ' + kegHari(k) : ''}${jam ? ' · ' + h(jam) : ''}</small><h1><i class="kt kt-lg" style="background:${kegWarna(k)}"></i>${h(k.nama)}</h1>${kegChip(k)}</div>
+      ${edit ? `<div class="keg-tools">
+        ${st !== 'selesai' ? `<button class="btn btn-sm btn-ok" data-act="kegSelesai">${icon('flag', 'sm')}Selesaikan</button>` : k.done ? `<button class="btn btn-sm" data-act="kegBatalSelesai">${icon('undo', 'sm')}Batalkan selesai</button>` : ''}
+        <button class="btn btn-sm" data-act="kegEdit">${icon('edit', 'sm')}Ubah</button><button class="btn btn-sm keg-del" data-act="kegDel">${icon('trash', 'sm')}Hapus</button></div>` : ''}</div>
+    ${st === 'selesai' ? `<div class="notice no-bg" style="margin:12px 0 0">${icon('flag', 'sm')}<span>${otomatis ? `Selesai otomatis — tanggal selesai (${fmtTgl(kegAkhir(k))}) sudah lewat.` : `Diselesaikan oleh <b>${h(k.doneBy || '-')}</b>${k.doneAt ? ' · ' + fmtWaktu(k.doneAt) : ''}.`}</span></div>` : ''}
     <dl class="keg-info">
       <div><dt>Tempat</dt><dd>${h(k.tempat || '-')}</dd></div>
       <div><dt>Jumlah peserta</dt><dd>${ps.length} personel</dd></div>
@@ -1685,23 +1895,27 @@ function kegDetail(k) {
   </section>`;
 }
 function kegForm(k) {
-  const v = k || { tgl: ui.kegDate, nama: '', mulai: '', selesai: '', tempat: '', ket: '' };
+  const v = k || { tgl: ui.kegDate, tglAkhir: ui.kegDate, nama: '', mulai: '', selesai: '', tempat: '', ket: '', warna: warnaBebas() };
+  const w0 = KEG_WARNA.includes(v.warna) ? v.warna : KEG_WARNA[0];
   openModal({
     title: k ? 'Ubah kegiatan' : 'Tambah kegiatan',
     body: `<div class="form-grid">
       <label class="field full"><span>Nama kegiatan <em>*</em></span><input id="kgNama" value="${h(v.nama)}" maxlength="100" placeholder="Contoh: Apel pagi, Latihan RAS, Pemeliharaan mesin" autofocus></label>
-      <label class="field full"><span>Tanggal <em>*</em></span><input id="kgTgl" type="date" value="${h(v.tgl)}"></label>
+      <label class="field"><span>Tanggal mulai <em>*</em></span><input id="kgTgl" type="date" value="${h(v.tgl)}" data-ch="kgTgl"></label>
+      <label class="field"><span>Tanggal selesai <em>*</em></span><input id="kgTglAkhir" type="date" value="${h(kegAkhir(v))}"></label>
       <label class="field"><span>Jam mulai</span><input id="kgMulai" type="time" value="${h(v.mulai)}"></label>
       <label class="field"><span>Jam selesai</span><input id="kgSelesai" type="time" value="${h(v.selesai)}"></label>
       <label class="field full"><span>Tempat</span><input id="kgTempat" value="${h(v.tempat)}" maxlength="100" placeholder="Contoh: Geladak heli, Ruang mesin"></label>
       <label class="field full"><span>Keterangan</span><textarea id="kgKet" rows="2" maxlength="300" placeholder="Opsional: pakaian, perlengkapan, penanggung jawab">${h(v.ket)}</textarea></label>
-    </div>${k ? '' : `<div class="notice info" style="margin:0">${icon('info', 'sm')}Maksimal ${KEG_MAX} kegiatan per hari. Peserta ditambahkan setelah kegiatan disimpan.</div>`}<div class="form-err" id="mErr"></div>`,
+      <fieldset class="field full"><legend>Warna kegiatan</legend><div class="swatches">${KEG_WARNA.map((c, i) => `<label style="--sw:${c}" title="Warna ${i + 1}"><input type="radio" name="kgWarna" value="${c}" ${c === w0 ? 'checked' : ''} aria-label="Warna ${i + 1}"><i></i></label>`).join('')}</div>
+        <small class="muted">Merah dipakai otomatis untuk kegiatan yang sudah selesai.</small></fieldset>
+    </div><div class="notice info" style="margin:0">${icon('info', 'sm')}<span>Kegiatan boleh lebih dari satu hari, di masa lalu maupun yang akan datang. Maksimal ${KEG_MAX} kegiatan per hari.${k ? '' : ' Peserta ditambahkan setelah kegiatan disimpan.'}</span></div><div class="form-err" id="mErr"></div>`,
     foot: `<button class="btn" data-act="closeModal">Batal</button><button class="btn btn-primary" data-act="modalOk">${icon('save', 'sm')}Simpan</button>`,
     onOk: async () => {
       const g = id => $('#' + id).value.trim();
-      const d = { tgl: g('kgTgl'), nama: g('kgNama').replace(/\s+/g, ' '), mulai: g('kgMulai'), selesai: g('kgSelesai'), tempat: g('kgTempat'), ket: g('kgKet') };
+      const d = { tgl: g('kgTgl'), tglAkhir: g('kgTglAkhir'), nama: g('kgNama').replace(/\s+/g, ' '), mulai: g('kgMulai'), selesai: g('kgSelesai'), tempat: g('kgTempat'), ket: g('kgKet'), warna: $('#modal-root input[name=kgWarna]:checked')?.value || w0 };
       const e = kegCek(d, k?.id); if (e) { setErr(e); return false; }
-      try { const r = await kegSimpan(d, k?.id); ui.kegDate = r.tgl; ui.kegId = r.id; rerender(); toast(k ? 'Kegiatan diperbarui' : 'Kegiatan ditambahkan — silakan tambah pesertanya'); }
+      try { const r = await kegSimpan(d, k?.id); ui.kegId = r.id; rerender(); toast(k ? 'Kegiatan diperbarui' : 'Kegiatan ditambahkan — silakan tambah pesertanya'); }
       catch (er) { setErr(er.message); return false; }
     },
   });
@@ -1717,34 +1931,71 @@ function pickList() {
   const allOn = bisa.length > 0 && bisa.every(r => ui.pick.sel.has(r.p.id));
   return `<label class="pk pk-all"><input type="checkbox" class="pick" data-ch="pickAll" ${allOn ? 'checked' : ''} ${bisa.length ? '' : 'disabled'}><span><b>Pilih semua yang tampil</b><small>${bisa.length} personel dapat dipilih${rows.length - bisa.length ? ` · ${rows.length - bisa.length} sudah menjadi peserta` : ''}</small></span></label>
   ${rows.map(({ p, ada }) => `<label class="pk ${ada ? 'ada' : ''}"><input type="checkbox" class="pick" data-ch="pickOne" value="${h(p.id)}" ${ada || ui.pick.sel.has(p.id) ? 'checked' : ''} ${ada ? 'disabled' : ''}>
-    <span><b>${h(p.nama)}</b><small>${h(fmtPangkat(p))} · ${h(deptName(p.deptId))}${p.jabatan ? ' · ' + h(p.jabatan) : ''}</small></span>${ada ? '<span class="chip ok">Sudah peserta</span>' : ''}</label>`).join('')}`;
+    <span><b>${h(p.nama)}${kegTanda(p.id)}</b><small>${h(fmtPangkat(p))} · ${h(deptName(p.deptId))}${p.jabatan ? ' · ' + h(p.jabatan) : ''}</small></span>${ada ? '<span class="chip ok">Sudah peserta</span>' : ''}</label>`).join('')}`;
 }
 function pickCount() {
   const n = ui.pick.sel.size, b = $('#pickOk'); if (!b) return;
   b.disabled = !n; b.innerHTML = `${icon('userPlus', 'sm')}${n ? `Tambahkan ${n} personel` : 'Tambahkan'}`;
 }
 const refreshPick = () => { const el = $('#pickList'); if (el) el.innerHTML = pickList(); pickCount(); };
+// ---------- notifikasi kegiatan selesai (lonceng) ----------
+const NKEY = 'eabsensi_keg_dilihat';
+const kegSelesaiPada = k => k.done ? String(k.doneAt || '').slice(0, 10) || kegAkhir(k) : addDays(kegAkhir(k), 1);
+const notifId = k => `${k.id}|${kegSelesaiPada(k)}`;
+function notifDilihat() { try { return new Set(JSON.parse(store.get(NKEY) || '[]')); } catch (e) { return new Set(); } }
+/** kegiatan yang selesai dalam 7 hari terakhir */
+function notifSemua() {
+  const batas = addDays(todayStr(), -7);
+  return (db.kegiatan || []).filter(k => kegStatus(k) === 'selesai' && kegSelesaiPada(k) >= batas).sort((a, b) => kegSelesaiPada(b).localeCompare(kegSelesaiPada(a)) || a.nama.localeCompare(b.nama));
+}
+function notifBaru() { if (!me) return []; const s = notifDilihat(); return notifSemua().filter(k => !s.has(notifId(k))); }
+function tandaiDilihat(ks) { const s = notifDilihat(); ks.forEach(k => s.add(notifId(k))); store.set(NKEY, JSON.stringify([...s].slice(-300))); }
 Object.assign(ACT, {
-  kegAdd() { if (kegOnDate(ui.kegDate).length >= KEG_MAX) return toast(`Batas ${KEG_MAX} kegiatan per hari sudah tercapai`, 'err'); kegForm(null); },
-  kegToday() { ui.kegDate = todayStr(); rerender(); },
+  kegAdd() { kegForm(null); },
   kegReload() { loaded.delete(needKey('kegiatan')); render(); },
-  kegOpen(el) { ui.kegId = el.dataset.id; render(); window.scrollTo(0, 0); },
+  kegF(el) { ui.kegF = el.dataset.v; rerender(); },
+  kegSemuaSelesai() { ui.kegSemuaSelesai = true; $('#kegOut').innerHTML = kegOut(); },
+  kegOpen(el) { closeModal(); ui.kegId = el.dataset.id; if (location.hash !== '#kegiatan') location.hash = '#kegiatan'; else render(); window.scrollTo(0, 0); },
   kegBack() { ui.kegId = null; render(); window.scrollTo(0, 0); },
   kegEdit() { const k = kegFind(ui.kegId); if (k) kegForm(k); },
+  kegSelesai() {
+    const k = kegFind(ui.kegId); if (!k) return;
+    confirmBox({
+      title: 'Selesaikan kegiatan', cls: 'btn-ok', ok: `${icon('flag', 'sm')}Ya, selesai`,
+      html: `<p style="margin:0">Tandai kegiatan <b>${h(k.nama)}</b> (${h(fmtRentang(k.tgl, kegAkhir(k)))}) sebagai <b>selesai</b>?</p><div class="notice info" style="margin:0">${icon('info', 'sm')}Warnanya berubah menjadi merah dan kotak tanda di nama peserta dihapus. Semua pengguna mendapat notifikasi.</div>`,
+      onOk: async () => { try { await kegSelesai(k.id, false); rerender(); toast(`Kegiatan selesai: ${k.nama}`); } catch (e) { toast(e.message, 'err'); return false; } },
+    });
+  },
+  async kegBatalSelesai() {
+    const k = kegFind(ui.kegId); if (!k) return;
+    try { await kegSelesai(k.id, true); rerender(); toast('Tanda selesai dibatalkan'); } catch (e) { toast(e.message, 'err'); }
+  },
   kegDel() {
     const k = kegFind(ui.kegId); if (!k) return;
     confirmBox({
       title: 'Hapus kegiatan', cls: 'btn-danger', ok: `${icon('trash', 'sm')}Hapus`,
-      html: `<p style="margin:0">Hapus kegiatan <b>${h(k.nama)}</b> (${fmtTglHari(k.tgl)})${k.peserta.length ? ` beserta daftar <b>${k.peserta.length} peserta</b>` : ''}?</p><div class="notice info" style="margin:0">${icon('info', 'sm')}Data personel dan absensi tidak ikut terhapus.</div>`,
+      html: `<p style="margin:0">Hapus kegiatan <b>${h(k.nama)}</b> (${h(fmtRentang(k.tgl, kegAkhir(k)))})${k.peserta.length ? ` beserta daftar <b>${k.peserta.length} peserta</b>` : ''}?</p><div class="notice info" style="margin:0">${icon('info', 'sm')}Data personel dan absensi tidak ikut terhapus.</div>`,
       onOk: async () => { try { await kegHapus(k.id); ui.kegId = null; rerender(); toast('Kegiatan dihapus'); } catch (e) { toast(e.message, 'err'); return false; } },
     });
+  },
+  notif() {
+    const all = notifSemua(), baru = new Set(notifBaru().map(notifId));
+    openModal({
+      title: 'Kegiatan selesai',
+      body: all.length ? `<ul class="notif-list">${all.map(k => `<li><button data-act="kegOpen" data-id="${h(k.id)}" class="${baru.has(notifId(k)) ? 'baru' : ''}"><i class="kt" style="background:${KEG_MERAH}"></i>
+          <span><b>${h(k.nama)}</b><small>${h(fmtRentang(k.tgl, kegAkhir(k)))} · ${k.done ? `diselesaikan ${h(k.doneBy || '')}` : 'selesai otomatis'}</small></span>${baru.has(notifId(k)) ? '<span class="chip no">Baru</span>' : ''}</button></li>`).join('')}</ul>`
+        : '<div class="empty" style="padding:24px 8px">Tidak ada kegiatan yang selesai dalam 7 hari terakhir.</div>',
+      foot: `<button class="btn" data-act="closeModal">Tutup</button>`,
+    });
+    tandaiDilihat(all);
+    document.querySelectorAll('.bell b').forEach(b => b.remove());
   },
   pickOpen() {
     const k = kegFind(ui.kegId); if (!k) return;
     ui.pick = { q: '', dept: 'all', sel: new Set() };
     openModal({
       title: 'Tambah peserta', wide: true,
-      body: `<div class="who" style="background:var(--navy-50);border-color:var(--navy-100)"><b>${h(k.nama)}</b><small>${fmtTglHari(k.tgl)} · ${k.peserta.length} peserta saat ini</small></div>
+      body: `<div class="who" style="background:var(--navy-50);border-color:var(--navy-100)"><b>${h(k.nama)}</b><small>${h(fmtRentang(k.tgl, kegAkhir(k)))} · ${k.peserta.length} peserta saat ini</small></div>
         <div class="pick-bar">
           <label class="field"><span>Cari nama / NRP / jabatan</span><div class="input-icon">${icon('search', 'sm')}<input type="search" data-in="pickQ" placeholder="Ketik untuk mencari…"></div></label>
           <label class="field"><span>Kelompok</span><select data-ch="pickDept"><option value="all">Semua personel</option><option value="pimpinan">${PIMPINAN}</option>${db.departments.map(d => `<option value="${d.id}">${h(d.nama)}</option>`).join('')}</select></label>
@@ -1763,8 +2014,8 @@ Object.assign(ACT, {
     openModal({
       title: 'Data diri personel',
       body: `<div class="profil"><span class="avatar lg">${h(inisial(p.nama))}</span><div><small class="muted">Peserta kegiatan</small><b>${h(k.nama)}</b></div></div>
-        <dl class="pdata"><dt>Nama</dt><dd>${h(p.nama)}</dd><dt>Pangkat</dt><dd>${h(fmtPangkat(p))}</dd><dt>NRP</dt><dd>${h(p.nrp || '-')}</dd><dt>Jabatan</dt><dd>${h(p.jabatan || '-')}</dd></dl>
-        ${/^CEK-NRP/.test(p.nrp || '') ? `<div class="notice warn" style="margin:0">${icon('alert', 'sm')}NRP di dokumen sumber tidak terbaca. Perbarui melalui menu Data Personel.</div>` : ''}`,
+        <dl class="pdata"><dt>Nama</dt><dd>${h(p.nama)}</dd><dt>Pangkat</dt><dd>${h(fmtPangkat(p))}</dd>${isGuest() ? '' : `<dt>NRP</dt><dd>${h(p.nrp || '-')}</dd>`}<dt>Jabatan</dt><dd>${h(p.jabatan || '-')}</dd></dl>
+        ${isAdmin() && /^CEK-NRP/.test(p.nrp || '') ? `<div class="notice warn" style="margin:0">${icon('alert', 'sm')}NRP di dokumen sumber tidak terbaca. Perbarui melalui menu Data Personel.</div>` : ''}`,
       foot: `<button class="btn" data-act="closeModal">Tutup</button>`,
     });
   },
@@ -1777,9 +2028,13 @@ Object.assign(ACT, {
     });
   },
 });
-Object.assign(IN, { pickQ(el) { ui.pick.q = el.value; refreshPick(); } });
+let kegTimer = null;
+Object.assign(IN, {
+  pickQ(el) { ui.pick.q = el.value; refreshPick(); },
+  kegQ(el) { ui.kegQ = el.value; clearTimeout(kegTimer); kegTimer = setTimeout(() => { const o = $('#kegOut'); if (o) o.innerHTML = kegOut(); }, 150); },
+});
 Object.assign(CH, {
-  kegDate(el) { ui.kegDate = el.value || todayStr(); ui.kegId = null; rerender(); },
+  kgTgl(el) { const b = $('#kgTglAkhir'); if (b && el.value && (!b.value || b.value < el.value)) b.value = el.value; },
   pickDept(el) { ui.pick.dept = el.value; refreshPick(); },
   pickOne(el) {
     el.checked ? ui.pick.sel.add(el.value) : ui.pick.sel.delete(el.value);
@@ -1796,7 +2051,168 @@ document.addEventListener('click', e => {
   if (location.hash === '#kegiatan') { e.preventDefault(); render(); window.scrollTo(0, 0); }
 });
 
-const PAGES = { dashboard: pageDashboard, absensi: pageAbsensi, personel: pagePersonel, rekap: pageRekap, kegiatan: pageKegiatan, laporan: pageLaporan, struktur: pageStruktur, pengguna: pagePengguna, riwayat: pageRiwayat, pengaturan: pagePengaturan };
+// ---------- akun guest & absen mandiri: lewat server (Code.gs) ----------
+async function masukTamu(kode) { const r = await api('loginTamu', String(kode || '')); token = r.token; store.set(TKEY, token); applyAwal(r); }
+async function masukAdmin(u, pw) { const r = await api('login', u, pw); token = r.token; store.set(TKEY, token); applyAwal(r); }
+const lblAbs = r => r.status === 'HADIR' ? 'HADIR' : `TIDAK HADIR (${AL[r.alasan]})`;
+/** guest: HADIR hanya hari ini; TIDAK HADIR boleh rentang tanggal. Server melewati tanggal yang sudah terisi/final. */
+async function absenSaya(d) {
+  const r = await api('absenMandiri', d);
+  r.recs.forEach(x => { putRec(x); db.saya = (db.saya || []).filter(y => y.tgl !== x.tgl).concat(x); });
+  me.sudahAbsen = !!r.sudahAbsen; loaded.clear();
+  return r;
+}
+/** admin: satu status untuk satu personel pada rentang tanggal */
+async function simpanRentang(pid, dari, sampai, next, lewati, catatan) {
+  const r = await api('setStatusRentang', pid, dari, sampai, next, !!lewati, catatan || '');
+  r.recs.forEach(putRec); (r.sessions || []).forEach(putSess);
+  return r.count;
+}
+function catatanSaya() { return (db.saya || []).slice().sort((a, b) => b.tgl.localeCompare(a.tgl)); }
+// ---------- akun guest & absen mandiri: tampilan ----------
+const lblChip = r => r.status === 'HADIR' ? '<span class="chip ok">Hadir</span>' : `<span class="chip no">${h(AL[r.alasan] || 'Tidak hadir')}</span>`;
+function pageSaya() {
+  const p = personMap().get(me.pid) || me, today = todayStr(), recs = catatanSaya(), rec = recs.find(r => r.tgl === today), pimpinan = !me.deptId;
+  const nanti = recs.filter(r => r.tgl > today).reverse(), lalu = recs.filter(r => r.tgl <= today);
+  const oleh = r => / \(mandiri\)$/.test(r.by || '') ? 'Absen mandiri' : r.by ? 'Diisi ' + r.by : '';
+  const baris = r => `<li><span class="sl-tgl">${fmtTglHari(r.tgl)}</span>${lblChip(r)}<span class="sl-ket">${r.status === 'TIDAK_HADIR' ? h(r.ket) : ''}</span><small class="muted">${h(oleh(r))}</small></li>`;
+  return `
+  <div class="page-head"><div><h1>Absen Saya</h1><p class="muted"><b>${h(p.nama)}</b> · ${h(fmtPangkat(p))} · ${h(pimpinan ? PIMPINAN : deptName(me.deptId))}</p></div></div>
+  ${pimpinan ? `<div class="notice info">${icon('info', 'sm')}<span>${PIMPINAN} tidak termasuk absensi harian. Anda dapat melihat semua menu.</span></div>` : `
+  <section class="card card-pad saya-hari">
+    <div class="saya-top"><div><small class="muted">Hari ini</small><h2>${fmtTglHari(today)}</h2></div>${rec ? lblChip(rec) : '<span class="chip wait">Belum absen</span>'}</div>
+    ${rec ? `<div class="notice ok" style="margin:0">${icon('check', 'sm')}<span>Absen hari ini sudah tercatat${rec.status === 'TIDAK_HADIR' ? ` — ${h(AL[rec.alasan])}: “${h(rec.ket)}”` : ''}${rec.at ? ` pukul ${fmtJam(rec.at)}` : ''}. Setiap tanggal hanya dapat diisi 1 kali; perubahan oleh administrator.</span></div>
+      <div class="saya-next"><a class="btn" href="#dashboard">${icon('grid', 'sm')}Dashboard</a><a class="btn" href="#kegiatan">${icon('cal', 'sm')}Kegiatan</a><a class="btn" href="#absensi">${icon('clip', 'sm')}Absensi</a></div>`
+    : `<div class="saya-btns">
+        <button class="saya-h" data-act="sayaHadir">${icon('check')}<b>HADIR</b><small>absen hari ini</small></button>
+        <button class="saya-t" data-act="sayaTidak">${icon('x')}<b>TIDAK HADIR</b><small>pilih alasan &amp; tanggal</small></button></div>
+      <p class="muted saya-note">${icon('lock', 'sm')}Menu lain terbuka setelah Anda absen hari ini (hanya melihat, tanpa mengubah data).</p>`}
+  </section>
+  <section class="card card-pad saya-lain">
+    <div><h2>Tidak hadir di tanggal lain</h2><p class="muted">Sudah tahu akan cuti, dinas, DIK, atau izin? Isi sekaligus untuk rentang tanggal, termasuk tanggal besok dan bulan berikutnya.</p></div>
+    <button class="btn" data-act="sayaTidak">${icon('cal', 'sm')}Isi rentang tanggal</button>
+  </section>`}
+  ${pimpinan ? '' : `<section class="card">
+    <div class="card-head"><h2>Catatan absensi saya</h2><small class="muted">${recs.length} tanggal</small></div>
+    ${recs.length ? `${nanti.length ? `<div class="sl-sub">Akan datang</div><ul class="saya-list">${nanti.map(baris).join('')}</ul>` : ''}
+      ${lalu.length ? `<div class="sl-sub">Hari ini &amp; sebelumnya</div><ul class="saya-list">${lalu.slice(0, 40).map(baris).join('')}</ul>` : ''}` : '<div class="empty">Belum ada catatan absensi.</div>'}
+  </section>`}`;
+}
+// ---------- dialog TIDAK HADIR: tanggal tunggal atau rentang (admin & guest) ----------
+function rentangInfo() {
+  const out = $('#mJml'); if (!out) return;
+  const d = $('#mDari').value, s = $('#mSampai').value, lw = $('#mLewati').checked, r = tglRentang(d, s, lw);
+  out.textContent = r.err ? r.err : r.tgls.length === 1 ? `1 tanggal: ${fmtTglHari(r.tgls[0])}` : `${r.tgls.length} tanggal: ${fmtTgl(r.tgls[0])} s.d. ${fmtTgl(r.tgls[r.tgls.length - 1])}${lw ? ' (tanpa Sabtu & Minggu)' : ''}`;
+  out.classList.toggle('err', !!r.err);
+  const w = $('#noteWrap');
+  if (w) w.hidden = !w.dataset.wajib && d === s && d === ui.absDate;
+}
+function tidakDialog(pid, mode) {
+  const tamu = mode === 'tamu', pm = personMap(), p = pm.get(tamu ? me.pid : pid) || me;
+  const awal = tamu ? todayStr() : ui.absDate;
+  const rec = tamu ? null : db.details[`${ui.absDate}|${pid}`], cur = rec?.status === 'TIDAK_HADIR' ? rec : null, wajib = !tamu && needNote(pid);
+  openModal({
+    title: tamu ? 'Absen Tidak Hadir' : 'Keterangan Tidak Hadir',
+    body: `${whoBox(p, false)}
+      <fieldset><legend>Alasan ketidakhadiran <em>*</em></legend><div class="reasons">
+        ${ALASAN.map(([k, l]) => `<label><input type="radio" name="alasan" value="${k}" ${cur?.alasan === k ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+      </div></fieldset>
+      <label class="field"><span>Keterangan <em>*</em></span><textarea id="mKet" rows="3" maxlength="300" placeholder="Contoh: nomor surat izin, keterangan dokter, tujuan dinas">${h(cur?.ket || '')}</textarea></label>
+      <fieldset class="rentang"><legend>Tanggal tidak hadir <em>*</em></legend>
+        <div class="rg-row"><label class="field"><span>Dari tanggal</span><input type="date" id="mDari" value="${awal}" data-ch="rentang"></label>
+          <label class="field"><span>Sampai tanggal</span><input type="date" id="mSampai" value="${awal}" data-ch="rentang"></label></div>
+        <label class="cek"><input type="checkbox" id="mLewati" data-ch="rentang"><span>Lewati Sabtu &amp; Minggu</span></label>
+        <small id="mJml" class="rg-jml"></small>
+      </fieldset>
+      ${tamu ? `<div class="notice info" style="margin:0">${icon('info', 'sm')}<span>Setiap tanggal hanya dapat diisi 1 kali. Tanggal yang sudah terisi atau sudah disimpan final dilewati; perubahan oleh administrator.</span></div>`
+        : `<div id="noteWrap" ${wajib ? 'data-wajib="1"' : 'hidden'}>${noteField()}<small class="muted">Untuk rentang tanggal: wajib bila ada tanggal yang absensinya sudah disimpan final.</small></div>`}
+      <div class="form-err" id="mErr"></div>`,
+    foot: `<button class="btn" data-act="closeModal">Batal</button><button class="btn btn-danger" data-act="modalOk">${icon('save', 'sm')}SIMPAN</button>`,
+    onOk: async () => {
+      const al = $('#modal-root input[name=alasan]:checked')?.value, ket = $('#mKet').value.trim(), note = $('#mNote')?.value || '';
+      const dari = $('#mDari').value, sampai = $('#mSampai').value, lewati = $('#mLewati').checked;
+      if (!al) { setErr('Pilih alasan ketidakhadiran.'); return false; }
+      if (ket.length < 3) { setErr('Keterangan wajib diisi (minimal 3 karakter).'); return false; }
+      const r = tglRentang(dari, sampai, lewati); if (r.err) { setErr(r.err); return false; }
+      const next = { status: 'TIDAK_HADIR', alasan: al, ket };
+      try {
+        if (tamu) {
+          const res = await absenSaya({ ...next, mulai: dari, selesai: sampai, lewati });
+          rerender();
+          toast(`${res.recs.length} tanggal tersimpan: TIDAK HADIR (${AL[al]})${res.dilewati.length ? ` · ${res.dilewati.length} dilewati (sudah terisi)` : ''}`);
+          return;
+        }
+        if (dari === sampai && dari === ui.absDate) {
+          if (wajib && note.trim().length < 5) { setErr('Catatan perubahan wajib diisi (minimal 5 karakter).'); return false; }
+          if (cur && cur.alasan === al && cur.ket === ket) { setErr('Tidak ada perubahan data.'); return false; }
+          if (!(await simpanSatu(pid, next, note))) return false;
+          if ($('#absBody')) refreshAbs();
+          toast(`${p.nama}: TIDAK HADIR (${AL[al]}) — tersimpan`);
+          return;
+        }
+        const n = await simpanRentang(pid, dari, sampai, next, lewati, note);
+        if (!n) { setErr('Tidak ada perubahan: semua tanggal pada rentang itu sudah berstatus sama.'); return false; }
+        if ($('#absBody')) refreshAbs();
+        toast(`${p.nama}: TIDAK HADIR (${AL[al]}) — ${n} tanggal tersimpan`);
+      } catch (e) {
+        if (/Catatan perubahan/.test(e.message)) { const w = $('#noteWrap'); if (w) w.hidden = false; }
+        setErr(e.message); return false;
+      }
+    },
+  });
+  rentangInfo();
+}
+function masukBerhasil(tujuan) {
+  ui._absInit = false; ui.loginAdmin = false; ui.kegId = null;
+  const h0 = '#' + pilihRute(tujuan);
+  if (location.hash !== h0) location.hash = h0; else render();
+  window.scrollTo(0, 0);
+}
+Object.assign(ACT, {
+  loginMode() { ui.loginAdmin = !ui.loginAdmin; render(); setTimeout(() => $(ui.loginAdmin ? '#lu' : '#lk')?.focus(), 30); },
+  modeAdmin() {
+    openModal({
+      title: 'Mode Administrator',
+      body: `<form data-sub="modeAdmin" class="grid" autocomplete="on" id="maForm">
+        <label class="field"><span>Username</span><input name="u" required autocomplete="username" autocapitalize="none" autofocus></label>
+        <label class="field"><span>Password</span><input name="p" type="password" required autocomplete="current-password"></label>
+        <button type="submit" hidden></button></form>
+        <div class="notice info" style="margin:0">${icon('info', 'sm')}<span>Hanya untuk administrator. Anda keluar dari akun personel saat masuk sebagai administrator.</span></div>
+        <div class="form-err" id="mErr"></div>`,
+      foot: `<button class="btn" data-act="closeModal">Batal</button><button class="btn btn-primary" data-act="modalOk">${icon('shield', 'sm')}Masuk</button>`,
+      onOk: () => SUB.modeAdmin($('#maForm')),
+    });
+  },
+  sayaHadir() {
+    confirmBox({
+      title: 'Absen HADIR', cls: 'btn-ok', ok: `${icon('check', 'sm')}Ya, saya hadir`,
+      html: `<p style="margin:0">Catat kehadiran Anda pada <b>${fmtTglHari(todayStr())}</b>?</p><div class="notice info" style="margin:0">${icon('info', 'sm')}Absen hanya dapat dilakukan 1 kali per tanggal. Perubahan setelahnya oleh administrator.</div>`,
+      onOk: async () => { try { await absenSaya({ status: 'HADIR' }); rerender(); toast('Absen tercatat: HADIR'); } catch (e) { toast(e.message, 'err'); return false; } },
+    });
+  },
+  sayaTidak() { tidakDialog(null, 'tamu'); },
+});
+Object.assign(CH, { rentang() { rentangInfo(); } });
+Object.assign(SUB, {
+  async tamu(f) {
+    const btn = f.querySelector('button[type=submit]'); $('#lerr').textContent = ''; btn.disabled = true;
+    try { await masukTamu(f.k.value); masukBerhasil('saya'); }
+    catch (e) { const el = $('#lerr'); if (el) el.textContent = e.message; btn.disabled = false; }
+  },
+  async login(f) {
+    const btn = f.querySelector('button[type=submit]'); $('#lerr').textContent = ''; btn.disabled = true;
+    try { await masukAdmin(f.u.value.trim().toLowerCase(), f.p.value); masukBerhasil('dashboard'); }
+    catch (e) { const el = $('#lerr'); if (el) el.textContent = e.message; btn.disabled = false; }
+  },
+  async modeAdmin(f) {
+    const u = f.u.value.trim().toLowerCase(), pw = f.p.value;
+    if (!u || !pw) { setErr('Isi username dan password.'); return false; }
+    try { await masukAdmin(u, pw); closeModal(); masukBerhasil('dashboard'); toast('Masuk sebagai administrator'); }
+    catch (e) { setErr(e.message); return false; }
+  },
+});
+
+const PAGES = { saya: pageSaya, dashboard: pageDashboard, absensi: pageAbsensi, personel: pagePersonel, rekap: pageRekap, kegiatan: pageKegiatan, laporan: pageLaporan, struktur: pageStruktur, pengguna: pagePengguna, riwayat: pageRiwayat, pengaturan: pagePengaturan };
 
 // ---------- start ----------
 render();
